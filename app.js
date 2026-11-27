@@ -31,6 +31,16 @@ const BANKS = {
         ...getQuestions(typeof questionsRDA2Tema4 !== 'undefined' ? questionsRDA2Tema4 : null, 'questionsRDA2Tema4'),
         ...getQuestions(typeof questionsRDA2Tema56 !== 'undefined' ? questionsRDA2Tema56 : null, 'questionsRDA2Tema56'),
         ...getQuestions(typeof questionsRDA2Tema78 !== 'undefined' ? questionsRDA2Tema78 : null, 'questionsRDA2Tema78')
+    ]},
+    'rda3t9':   { name: 'RDA3 – Tema 9: MVVM y Clean Architecture', questions: () => getQuestions(typeof questionsRDA3Tema9 !== 'undefined' ? questionsRDA3Tema9 : null, 'questionsRDA3Tema9') },
+    'rda3t10':  { name: 'RDA3 – Tema 10: Concurrencia y Coroutines', questions: () => getQuestions(typeof questionsRDA3Tema10 !== 'undefined' ? questionsRDA3Tema10 : null, 'questionsRDA3Tema10') },
+    'rda3t11':  { name: 'RDA3 – Tema 11: Room Database y Persistencia', questions: () => getQuestions(typeof questionsRDA3Tema11 !== 'undefined' ? questionsRDA3Tema11 : null, 'questionsRDA3Tema11') },
+    'rda3t12':  { name: 'RDA3 – Tema 12: Conectividad, REST y Retrofit', questions: () => getQuestions(typeof questionsRDA3Tema12 !== 'undefined' ? questionsRDA3Tema12 : null, 'questionsRDA3Tema12') },
+    'rda3mega': { name: 'RDA3 – Mega Banco (Temas 9, 10, 11 y 12)', questions: () => [
+        ...getQuestions(typeof questionsRDA3Tema9 !== 'undefined' ? questionsRDA3Tema9 : null, 'questionsRDA3Tema9'),
+        ...getQuestions(typeof questionsRDA3Tema10 !== 'undefined' ? questionsRDA3Tema10 : null, 'questionsRDA3Tema10'),
+        ...getQuestions(typeof questionsRDA3Tema11 !== 'undefined' ? questionsRDA3Tema11 : null, 'questionsRDA3Tema11'),
+        ...getQuestions(typeof questionsRDA3Tema12 !== 'undefined' ? questionsRDA3Tema12 : null, 'questionsRDA3Tema12')
     ]}
 };
 

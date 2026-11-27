@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Repaso Programación Móvil (RDA1 & RDA2)</title>
+    <title>Repaso Programación Móvil (RDA1, RDA2 & RDA3)</title>
     <meta name="description" content="Cuestionario interactivo para repasar conceptos de Programación Móvil RDA1 - Kotlin, Android, OOP y Programación Funcional">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=3.6">
+    <link rel="stylesheet" href="styles.css?v=3.7">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 </head>
@@ -23,7 +23,7 @@
         <div class="selection-container">
             <div class="selection-header">
                 <h1>📱 Repaso Programación Móvil</h1>
-                <p>Bancos de preguntas RDA1 y RDA2 para estudiar y evaluar tus conocimientos</p>
+                <p>Bancos de preguntas RDA1, RDA2 y RDA3 para estudiar y evaluar tus conocimientos</p>
                 <div class="selection-actions" style="margin-top: 14px; display: flex; justify-content: center; gap: 10px;">
                     <button class="btn btn-secondary sync-nav-btn" id="btn-sync-home" onclick="openSyncModal()" title="Sincronizar progreso entre celular y computadora">
                         <i data-lucide="refresh-cw"></i> Sincronizar Móvil / PC
@@ -100,6 +100,51 @@
                         <h3>RDA2 – Mega Banco</h3>
                         <span class="bank-count">135 preguntas</span>
                         <p>Todos los temas del RDA2: Ciclo de Vida + Compose + Material You + Navegación</p>
+                    </div>
+                    <div class="bank-arrow"><i data-lucide="chevron-right"></i></div>
+                </button>
+                <button class="bank-card" id="bank-rda3t9" onclick="selectBank('rda3t9')">
+                    <div class="bank-icon">🏛️</div>
+                    <div class="bank-info">
+                        <h3>RDA3 – Tema 9</h3>
+                        <span class="bank-count">31 preguntas</span>
+                        <p>MVVM, God Activity, Clean Architecture, Use Cases, SavedStateHandle</p>
+                    </div>
+                    <div class="bank-arrow"><i data-lucide="chevron-right"></i></div>
+                </button>
+                <button class="bank-card" id="bank-rda3t10" onclick="selectBank('rda3t10')">
+                    <div class="bank-icon">⚡</div>
+                    <div class="bank-info">
+                        <h3>RDA3 – Tema 10</h3>
+                        <span class="bank-count">24 preguntas</span>
+                        <p>Concurrencia, UI Thread, ANR, Coroutines, Dispatchers, CPS</p>
+                    </div>
+                    <div class="bank-arrow"><i data-lucide="chevron-right"></i></div>
+                </button>
+                <button class="bank-card" id="bank-rda3t11" onclick="selectBank('rda3t11')">
+                    <div class="bank-icon">💾</div>
+                    <div class="bank-info">
+                        <h3>RDA3 – Tema 11</h3>
+                        <span class="bank-count">24 preguntas</span>
+                        <p>Room Database, Offline-First, @Entity/@Dao, Flow vs suspend, ACID</p>
+                    </div>
+                    <div class="bank-arrow"><i data-lucide="chevron-right"></i></div>
+                </button>
+                <button class="bank-card" id="bank-rda3t12" onclick="selectBank('rda3t12')">
+                    <div class="bank-icon">🌐</div>
+                    <div class="bank-info">
+                        <h3>RDA3 – Tema 12</h3>
+                        <span class="bank-count">22 preguntas</span>
+                        <p>REST, Retrofit, Gson vs Moshi vs Kotlinx, Sealed Classes, safeApiCall</p>
+                    </div>
+                    <div class="bank-arrow"><i data-lucide="chevron-right"></i></div>
+                </button>
+                <button class="bank-card bank-card-full" id="bank-rda3mega" onclick="selectBank('rda3mega')">
+                    <div class="bank-icon">🏆</div>
+                    <div class="bank-info">
+                        <h3>RDA3 – Mega Banco</h3>
+                        <span class="bank-count">101 preguntas</span>
+                        <p>Todos los temas del RDA3: MVVM + Coroutines + Room + Retrofit</p>
                     </div>
                     <div class="bank-arrow"><i data-lucide="chevron-right"></i></div>
                 </button>
@@ -333,6 +378,10 @@
     <script src="questions_rda2_tema4.js?v=3.6"></script>
     <script src="questions_rda2_tema56.js?v=3.6"></script>
     <script src="questions_rda2_tema78.js?v=3.6"></script>
-    <script src="app.js?v=3.6"></script>
+    <script src="questions_rda3_tema9.js?v=3.7"></script>
+    <script src="questions_rda3_tema10.js?v=3.7"></script>
+    <script src="questions_rda3_tema11.js?v=3.7"></script>
+    <script src="questions_rda3_tema12.js?v=3.7"></script>
+    <script src="app.js?v=3.7"></script>
 </body>
 </html>
