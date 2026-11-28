@@ -1,412 +1,377 @@
 const questionsRDA3Tema10 = [
     {
-        "question": "En el modelo de ejecución monohilo de Android, ¿cuál es el rol exclusivo e irrenunciable del Hilo Principal (UI Thread) y qué consecuencia arquitectónica fundamental impone esta restricción?",
+        "question": "¿Cuál es el rol exclusivo del Hilo Principal (UI Thread) en el modelo monohilo de Android?",
         "options": [
-            "El Hilo Principal es el único autorizado para renderizar la interfaz gráfica de usuario, lo que impone la regla fundamental de que NINGUNA operación larga (red, disco, CPU intensiva) debe ejecutarse en él.",
-            "El Hilo Principal gestiona exclusivamente las peticiones de red mediante Retrofit, mientras los hilos secundarios del Dispatcher.IO se encargan del renderizado visual de los Composables en pantalla.",
-            "El Hilo Principal coordina la sincronización entre la base de datos Room local y las respuestas de la API remota, dejando el renderizado de UI a un hilo de composición independiente de Jetpack Compose.",
-            "El Hilo Principal ejecuta en paralelo tanto el renderizado de UI como las operaciones de red, ya que el Android Runtime ART optimiza automáticamente su distribución entre los núcleos del procesador."
+            "Ejecutar operaciones de red y acceso a disco en paralelo con el hilo de la base de datos.",
+            "Compilar el bytecode de Kotlin a código nativo antes de renderizar el primer frame.",
+            "Es el único hilo autorizado para renderizar la interfaz y atender los eventos táctiles del usuario.",
+            "Coordinar los Dispatchers de las corrutinas y asignarles hilos del pool de IO."
+        ],
+        "correctIndex": 2,
+        "feedback": "En el modelo monohilo de Android, el Hilo Principal es el ÚNICO autorizado para dibujar en pantalla y procesar eventos táctiles. Esta restricción impone que toda operación pesada (red, disco, CPU) debe ejecutarse en hilos secundarios.",
+        "distractorReasons": [
+            "Las operaciones de red y disco van precisamente al Dispatcher.IO para NO ejecutarse en el Hilo Principal.",
+            "La compilación bytecode ocurre al instalar la app (AOT) o en tiempo de ejecución (JIT); no es tarea del Hilo Principal.",
+            null,
+            "Los Dispatchers asignan hilos internamente; el Hilo Principal no los coordina; ese es el rol del runtime de corrutinas."
+        ]
+    },
+    {
+        "question": "¿Cuál es el Frame Budget para una pantalla de 60 Hz según el material del instructor?",
+        "options": [
+            "33.33 ms por frame.",
+            "16.67 ms por frame.",
+            "5000 ms antes de ANR.",
+            "8.33 ms por frame."
+        ],
+        "correctIndex": 1,
+        "feedback": "A 60 Hz, el sistema genera 60 frames por segundo, lo que da exactamente 1000ms / 60 = 16.67 ms por frame. Si el Hilo Principal tarda más que esto, se produce jank (tartamudeo visible en la animación).",
+        "distractorReasons": [
+            "33.33 ms correspondería a 30 Hz; es el doble del presupuesto correcto a 60 Hz.",
+            null,
+            "5000 ms es el umbral del error ANR (Application Not Responding), no el Frame Budget de 60 Hz.",
+            "8.33 ms corresponde a pantallas de 120 Hz (1000/120), no a 60 Hz."
+        ]
+    },
+    {
+        "question": "¿A partir de cuántos segundos bloqueado el Hilo Principal Android lanza el error ANR?",
+        "options": [
+            "Más de 5 segundos sin respuesta.",
+            "Más de 16.67 ms sin respuesta.",
+            "Más de 1 segundo sin respuesta.",
+            "Más de 30 segundos sin respuesta."
         ],
         "correctIndex": 0,
-        "feedback": "El Hilo Principal es el único que puede tocar la UI; esta es una restricción del sistema de renderizado de Android. Como consecuencia, toda operación que pueda tomar tiempo (llamadas de red, lectura de disco, algoritmos pesados) debe ejecutarse en hilos secundarios (corrutinas con Dispatchers.IO o Dispatchers.Default), dejando el Hilo Principal libre para el frame budget.",
+        "feedback": "El instructor es explícito: el límite crítico del ANR (Application Not Responding) es mayor a 5 segundos de bloqueo del UI Thread. El sistema detecta que la interacción del usuario está impedida y muestra el diálogo de 'La aplicación no responde'.",
         "distractorReasons": [
             null,
-            "Es exactamente al contrario: el Hilo Principal renderiza la UI y los hilos secundarios (Dispatcher.IO) gestionan las operaciones de red. Que Retrofit opere en el Hilo Principal causaría ANR.",
-            "Room y Retrofit deben operar exclusivamente en hilos secundarios; el Hilo Principal no coordina operaciones de datos. Es precisamente porque sincronizar datos en el Hilo Principal congela la UI.",
-            "ART no distribuye automáticamente el trabajo del Hilo Principal entre núcleos; el renderizado de UI siempre ocurre en el Hilo Principal y el desarrollador debe explícitamente mover el trabajo pesado a otros hilos."
+            "16.67 ms es el Frame Budget de 60 Hz para evitar jank, no el umbral de ANR.",
+            "1 segundo de bloqueo produce jank severo pero no ANR; el umbral del sistema es 5 segundos.",
+            "30 segundos es un tiempo exageradamente alto; para entonces el sistema ya habría terminado la app hace mucho."
         ]
     },
     {
-        "question": "¿Qué significa técnicamente el concepto de 'Frame Budget' (Presupuesto de Cuadros) en el contexto del Hilo Principal de Android y cuándo se produce el fenómeno conocido como 'jank'?",
+        "question": "En la analogía del cajero bancario usada por el instructor, ¿qué representa al Hilo Principal bloqueado?",
         "options": [
-            "El Frame Budget es el límite máximo de megabytes que el Hilo Principal puede consumir por segundo de renderizado, y el jank ocurre cuando el Garbage Collector de ART supera ese límite liberando memoria.",
-            "El Frame Budget es el tiempo máximo disponible por frame para que el Hilo Principal procese todo su trabajo: 16.67ms a 60Hz o 8.33ms a 120Hz. El jank (tirones visuales) ocurre cuando el Hilo Principal no termina su trabajo en ese tiempo.",
-            "El Frame Budget es el número máximo de Composables que pueden existir simultáneamente en el árbol de composición, y el jank ocurre cuando se supera ese límite durante una recomposición masiva.",
-            "El Frame Budget es la cantidad de corrutinas que viewModelScope puede ejecutar de forma simultánea antes de degradar el rendimiento visual de la interfaz de usuario en dispositivos de gama baja."
+            "El cajero que abandona la ventanilla para ir al archivo central, paralizando toda la fila.",
+            "El Dispatch.IO que espera sin procesar hasta que el Dispatcher.Main le cede el turno.",
+            "El NavController que detiene la pila de navegación al no encontrar la ruta indicada.",
+            "El Room Database que bloquea las consultas hasta que termina el @Transaction completo."
         ],
-        "correctIndex": 1,
-        "feedback": "El instructor es preciso: a 60Hz el sistema produce 60 frames por segundo, dando al Hilo Principal exactamente 16.67ms por frame. A 120Hz (pantallas de alta frecuencia) ese tiempo se reduce a 8.33ms. Si el Hilo Principal realiza trabajo que tarda más que ese presupuesto, pierde frames y el usuario percibe el 'jank': animaciones entrecortadas y UI poco fluida.",
+        "correctIndex": 0,
+        "feedback": "El instructor usa la analogía: el cajero (UI Thread) se levanta para buscar un documento (operación pesada), la ventanilla queda vacía y la fila de clientes (eventos del usuario) se detiene por completo. Igual ocurre cuando el hilo principal procesa datos pesados.",
         "distractorReasons": [
-            "El Frame Budget mide tiempo (milisegundos por frame), no megabytes de memoria; el Garbage Collector puede causar pauses que consuman parte del budget, pero el jank no se define en términos de memoria sino de tiempo de renderizado.",
             null,
-            "El árbol de composición no tiene un límite fijo de Composables; el jank no está relacionado con la cantidad de nodos sino con el tiempo que el Hilo Principal tarda en procesar cada frame.",
-            "viewModelScope gestiona el alcance de las corrutinas del ViewModel y no tiene un límite fijo de corrutinas simultáneas; además el jank es un problema del Hilo Principal de UI, no del scope de corrutinas en hilos secundarios."
+            "Dispatchers.IO opera en un pool de hilos separado; no espera al Dispatcher.Main para procesar.",
+            "El NavController gestiona navegación; no tiene relación con la analogía del cajero bancario.",
+            "Room con @Transaction garantiza ACID en operaciones de BD; no es la analogía usada para el bloqueo del Hilo Principal."
         ]
     },
     {
-        "question": "¿Qué es técnicamente el error ANR (Application Not Responding) en Android, cuál es su límite crítico y cuáles son sus tres causas principales según el material del instructor?",
+        "question": "¿Qué característica hace a las corrutinas de Kotlin 'cooperativas' a diferencia de los hilos del sistema?",
         "options": [
-            "Es un error de compilación que ocurre cuando el ViewModel intenta emitir un estado nulo al StateFlow, con un límite de 3 intentos antes de que el sistema genere un reporte de crash al Play Console.",
-            "Es una excepción lanzada por el Android Runtime (ART) cuando el Garbage Collector detecta una referencia circular entre la Activity y el ViewModel que supera los 2 segundos de resolución.",
-            "Es el estado donde el sistema detecta que el UI Thread lleva bloqueado más de 5 segundos sin responder a eventos del usuario (pantalla congelada). Sus causas principales son: llamadas síncronas a APIs de red, lectura/escritura pesada en disco (I/O), y procesamiento intensivo de CPU en el hilo UI.",
-            "Es el mecanismo por el cual Android fuerza el cierre de apps que consumen más del 80% de la CPU durante más de 10 segundos continuos, mostrando un diálogo de error al usuario final."
+            "Pueden pausar su ejecución voluntariamente (en puntos de suspensión) sin bloquear el hilo en que corren.",
+            "Están ligadas permanentemente a un hilo del sistema operativo que les pertenece exclusivamente.",
+            "Pueden ejecutarse en múltiples CPUs físicos simultáneamente sin coordinación del sistema operativo.",
+            "Se compilan con el compilador LLVM en lugar del compilador K2 para mayor eficiencia de CPU."
         ],
-        "correctIndex": 2,
-        "feedback": "ANR es el 'Application Not Responding': cuando el sistema detecta que el Hilo Principal lleva bloqueado más de 5 segundos, muestra el diálogo de ANR al usuario. Las tres causas del instructor son precisas: (1) Red síncrona (llamada HTTP en el Hilo Principal), (2) Disco pesado (I/O en el Hilo Principal), (3) CPU intensiva (cálculos complejos en el Hilo Principal). La solución a todas: corrutinas.",
+        "correctIndex": 0,
+        "feedback": "Las corrutinas son cooperativas porque la suspensión es voluntaria: en cada punto `suspend`, la corrutina cede el control del hilo sin bloquearlo, permitiendo que ese mismo hilo ejecute otras tareas. Esto es fundamentalmente diferente al bloqueo de hilos tradicionales.",
         "distractorReasons": [
-            "ANR no es un error de compilación; ocurre en tiempo de ejecución cuando el Hilo Principal se bloquea. Los errores de StateFlow con nulos se manejan con null-safety de Kotlin, no generan ANR.",
-            "ANR no es una excepción del Garbage Collector; el GC puede causar pauses breves pero no ANRs. Las referencias circulares entre Activity y ViewModel se previenen con el mecanismo del ViewModelStore, no generan ANR.",
             null,
-            "El límite de ANR es 5 segundos, no 10; y no es un umbral de consumo de CPU sino de tiempo sin respuesta del Hilo Principal. El 80% de CPU no tiene relación con el mecanismo de ANR."
+            "Las corrutinas NO están ligadas a un hilo exclusivo; pueden resumirse en un hilo diferente al que las suspendió.",
+            "Las corrutinas no ejecutan en múltiples CPUs directamente; el paralelismo real requiere Dispatchers.Default en hardware multi-núcleo.",
+            "Las corrutinas se compilan con el compilador de Kotlin (K2); no usan LLVM; esa afirmación es técnicamente incorrecta."
         ]
     },
     {
-        "question": "La analogía del 'cajero de banco' que usa el instructor para explicar el ANR describe una situación donde el cajero abandona la ventanilla para buscar un documento. ¿Qué elemento de Android representa cada parte de esta analogía?",
+        "question": "¿Qué significa que las corrutinas sean 'hilos ligeros' (lightweight)?",
         "options": [
-            "El cajero representa al ViewModel, la ventanilla representa el StateFlow, el documento largo representa el Use Case del Domain Layer, y la fila de clientes representa el Back Stack de navegación.",
-            "El cajero representa el UI Thread (Hilo Principal), la ventanilla vacía representa la interfaz congelada sin respuesta, el documento largo representa una operación pesada (red/disco/CPU), y la fila de clientes que se detiene representa los eventos del usuario sin procesar.",
-            "El cajero representa el Dispatcher.IO, la ventanilla representa el NavHost, el documento largo representa una transacción de Room, y la fila de clientes representa las corrutinas en espera del viewModelScope.",
-            "El cajero representa el Android Runtime (ART), la ventanilla representa el Frame Budget, el documento largo representa el Garbage Collector en ejecución, y la fila de clientes son los frames pendientes de renderizado."
+            "Que no están ligadas a recursos pesados del hardware y permiten ejecutar miles simultáneamente sin el alto costo de los hilos tradicionales.",
+            "Que el compilador las convierte en funciones inline para eliminar el overhead de invocación.",
+            "Que solo pueden ejecutar operaciones de menos de 16 ms para no exceder el Frame Budget.",
+            "Que consumen menos batería porque se ejecutan en los núcleos de eficiencia (efficiency cores) del procesador."
         ],
-        "correctIndex": 1,
-        "feedback": "El instructor usa esta analogía precisamente: si el único cajero (UI Thread) se va a buscar un documento largo (operación pesada como llamada a red o lectura de disco), la ventanilla queda vacía (UI congelada) y la fila de clientes se detiene (los toques del usuario no se procesan). Exactamente igual ocurre cuando el UI Thread ejecuta trabajo pesado: la interfaz deja de responder.",
+        "correctIndex": 0,
+        "feedback": "El instructor explica: las corrutinas son hilos ligeros porque no están atadas a recursos pesados del sistema operativo. Se pueden crear miles simultáneamente sin el alto costo de memoria que implicaría crear miles de hilos tradicionales del SO.",
         "distractorReasons": [
-            "El ViewModel es el mediador reactivo entre UI y datos; no es el 'cajero' (el que atiende directamente al usuario). El cajero representa al Hilo Principal que procesa directamente los eventos de la UI.",
             null,
-            "El Dispatcher.IO es el hilo optimizado para operaciones de I/O; es precisamente el 'documento' donde debería ir a buscar la información sin abandonar la ventanilla, no el cajero en sí.",
-            "El Android Runtime gestiona la ejecución de código compilado; no es el 'cajero'. El Frame Budget es el tiempo disponible por frame, no la ventanilla. Esta opción mezcla conceptos técnicos sin coherencia con la analogía."
+            "El modificador inline es para funciones de orden superior lambda; no tiene relación con la naturaleza ligera de las corrutinas.",
+            "Las corrutinas no tienen límite de 16 ms; pueden ejecutar operaciones largas en background gracias precisamente a su naturaleza suspendible.",
+            "El consumo de batería por núcleos de eficiencia es una característica de hardware (big.LITTLE); no define qué hace una corrutina 'ligera'."
         ]
     },
     {
-        "question": "¿Cuál es la definición técnica precisa de una Corrutina de Kotlin y qué las diferencia fundamentalmente de los hilos tradicionales del sistema operativo?",
+        "question": "¿Qué hace el modificador `suspend` en una función de Kotlin?",
         "options": [
-            "Las corrutinas son funciones asíncronas que se ejecutan en el kernel de Linux mediante llamadas al sistema (syscalls), siendo más eficientes que los hilos Java porque acceden directamente al hardware sin pasar por la JVM.",
-            "Las corrutinas son objetos Thread optimizados por el compilador K2 que se asignan automáticamente a los núcleos de procesador disponibles mediante el scheduler del sistema operativo Android.",
-            "Las corrutinas son hilos ligeros cooperativos gestionados por el runtime de Kotlin (no por el SO), que pueden ejecutarse en miles simultáneamente sin el alto costo de memoria de los hilos del sistema, y cuyo superpoder es poder pausar su ejecución sin bloquear el hilo en que corren.",
-            "Las corrutinas son callbacks asíncronos similares a las Promises de JavaScript, que se ejecutan en el Dispatcher.Main para garantizar que todos los resultados lleguen al Hilo Principal sin necesidad de sincronización adicional."
-        ],
-        "correctIndex": 2,
-        "feedback": "El instructor define las corrutinas como 'hilos ligeros cooperativos'. A diferencia de los threads del SO (que consumen MB de memoria de pila y recursos del kernel), una corrutina es gestionada por el runtime de Kotlin y consume muy pocos recursos. Se pueden crear miles simultáneamente. Su superpoder es la SUSPENSIÓN: pausan su ejecución esperando un resultado asíncrono sin bloquear el hilo subyacente.",
-        "distractorReasons": [
-            "Las corrutinas NO realizan syscalls al kernel de Linux ni acceden directamente al hardware; son abstracciones del runtime de Kotlin que se ejecutan sobre hilos del JVM, siendo transparentes al sistema operativo.",
-            "Las corrutinas no son 'threads optimizados'; son una abstracción completamente diferente. Los threads son gestionados por el SO, las corrutinas por el runtime de Kotlin. El compilador K2 no las convierte en threads.",
-            null,
-            "Las corrutinas no son callbacks ni Promises; son una abstracción de concurrencia estructurada con sintaxis secuencial. No se ejecutan exclusivamente en Dispatcher.Main; pueden cambiar de dispatcher con withContext()."
-        ]
-    },
-    {
-        "question": "El instructor afirma que 'la suspensión es el superpoder de las corrutinas'. ¿Qué ocurre exactamente cuando una función suspend llega a un punto de suspensión durante su ejecución?",
-        "options": [
-            "La función suspend bloquea el hilo en que se ejecuta durante el tiempo que tarda la operación asíncrona, luego el sistema la reanuda automáticamente en el mismo hilo cuando el resultado está disponible.",
-            "La función suspend libera el hilo en que se ejecuta inmediatamente, permitiendo que ese hilo procese otras tareas. Cuando la operación asíncrona termina, la corrutina se reanuda (posiblemente en el mismo u otro hilo) desde exactamente donde se suspendió.",
-            "La función suspend crea un nuevo hilo del sistema operativo para ejecutar la operación asíncrona en paralelo, luego destruye ese hilo cuando la operación termina para liberar los recursos del kernel.",
-            "La función suspend serializa su estado interno a un Bundle de Android y lo almacena en el SavedStateHandle, reanudando la ejecución desde ese Bundle cuando el resultado asíncrono está disponible."
-        ],
-        "correctIndex": 1,
-        "feedback": "Esta es la diferencia clave entre 'suspensión' y 'bloqueo': cuando una corrutina llega a una función suspend (como una llamada de red), LIBERA el hilo subyacente inmediatamente. Ese hilo queda libre para procesar otros trabajos. Cuando la respuesta llega, el runtime reanuda la corrutina (en el dispatcher apropiado) desde exactamente donde se detuvo, sin haber bloqueado ningún hilo durante la espera.",
-        "distractorReasons": [
-            "Bloquear el hilo durante la espera es exactamente lo que ocurre con las llamadas SÍNCRONAS tradicionales (que producen ANR si están en el UI Thread). La suspensión es lo opuesto: libera el hilo en lugar de bloquearlo.",
-            null,
-            "Las corrutinas NO crean nuevos hilos del sistema operativo; esa es precisamente su ventaja. Reutilizan un pool fijo de hilos (gestionados por los Dispatchers) sin el costo de creación y destrucción de threads del kernel.",
-            "El SavedStateHandle es un mecanismo de persistencia en disco para el estado de UI ante Process Death; no tiene ningún rol en el mecanismo de suspensión y reanudación de corrutinas."
-        ]
-    },
-    {
-        "question": "¿Cuál es la analogía que usa el instructor para explicar la relación entre una corrutina y un hilo del sistema operativo?",
-        "options": [
-            "Una corrutina es a un hilo lo que un proceso de Linux es a un daemon del sistema: ambos son independientes pero uno tiene mayor prioridad de ejecución según el scheduler del kernel.",
-            "Una corrutina es a un hilo lo que una pestaña del navegador es a una ventana del sistema operativo: múltiples pestañas (corrutinas) pueden existir dentro de una sola ventana (hilo), siendo mucho más ligeras individualmente.",
-            "Una corrutina es a un hilo lo que un Fragment es a una Activity en Android: una unidad de trabajo más pequeña y reutilizable que puede existir de forma independiente o dentro de una unidad mayor.",
-            "Una corrutina es a un hilo lo que un StateFlow es a un LiveData: una versión más moderna y eficiente que reemplaza completamente a su predecesor sin ninguna pérdida de funcionalidad."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor usa esta analogía precisa: igual que múltiples pestañas del navegador pueden coexistir dentro de una sola ventana del SO (siendo cada pestaña mucho más ligera que una ventana completa), múltiples corrutinas pueden ejecutarse dentro de un único hilo sin el costo de memoria de crear threads del SO independientes. Es una relación de muchos-a-uno muy eficiente.",
-        "distractorReasons": [
-            "Los daemons de Linux son procesos del sistema que corren en segundo plano; no guardan relación conceptual con la relación corrutina-hilo en Kotlin. Esta analogía no proviene del material del instructor.",
-            null,
-            "Fragment-Activity es una analogía de componentes de UI de Android, no de concurrencia. Aunque Fragment dentro de Activity guarda cierta similitud jerárquica, no captura la esencia de 'múltiples unidades ligeras en un mismo hilo'.",
-            "StateFlow-LiveData es una comparativa de APIs reactivas de Jetpack, completamente ajena al concepto de concurrencia y la relación entre corrutinas y hilos del sistema operativo."
-        ]
-    },
-    {
-        "question": "¿Cuál es el propósito exacto del modificador 'suspend' en una función de Kotlin y qué ocurre en el hilo actual cuando esa función encuentra su primera operación asíncrona?",
-        "options": [
-            "El modificador suspend indica que la función puede ejecutarse en múltiples hilos simultáneamente mediante paralelismo automático, distribuyendo su carga de trabajo entre los núcleos disponibles del procesador.",
-            "El modificador suspend marca la función como de alta prioridad para el scheduler del Android Runtime, garantizando que se ejecute antes que cualquier otra función normal dentro del mismo CoroutineScope.",
-            "El modificador suspend indica que la función puede pausar su ejecución en un punto de suspensión, liberando el hilo actual inmediatamente para que el sistema lo use en otras tareas, sin bloqueos físicos, hasta que la operación asíncrona complete.",
-            "El modificador suspend es equivalente al modificador @WorkerThread de las anotaciones de Android Threading: documenta que la función no debe llamarse desde el Hilo Principal, generando un error en tiempo de compilación si se incumple."
+            "Cancela la ejecución de la función cuando el ViewModel se destruye.",
+            "Convierte la función en una función inline que el compilador expande en el lugar de la llamada.",
+            "Indica que la función puede pausar su ejecución y esperar una operación asíncrona sin bloquear el hilo.",
+            "Marca la función para que solo pueda llamarse desde el Dispatcher.IO."
         ],
         "correctIndex": 2,
-        "feedback": "El modificador 'suspend' tiene dos funciones: (1) Marca la función como 'suspendible', indicando que puede pausar en puntos de suspensión (llamadas de red, consultas de BD, delays). (2) Cuando ejecuta una operación asíncrona, el hilo se libera inmediatamente para otras tareas. Solo otra función suspend o una corrutina puede llamarla, garantizando que siempre corra en un contexto de corrutinas.",
+        "feedback": "El modificador `suspend` indica que la función puede pausar (suspender) su ejecución en ese punto para esperar una operación asíncrona, liberando el hilo actual inmediatamente para que el sistema procese otras tareas. Solo puede llamarse desde otra función suspend o desde una corrutina.",
         "distractorReasons": [
-            "El modificador suspend no habilita paralelismo automático ni distribución entre núcleos; eso es responsabilidad del Dispatcher. 'suspend' solo indica que la función puede pausarse cooperativamente.",
-            "El modificador suspend no otorga prioridad de ejecución; el scheduler de corrutinas no funciona con prioridades como el scheduler del SO. Las corrutinas son cooperativas, no preemptivas.",
+            "La cancelación de corrutinas al destruir el ViewModel es responsabilidad del viewModelScope, no del modificador suspend.",
+            "Las funciones inline expanden su cuerpo en el lugar de llamada; suspend transforma la función en una máquina de estados internamente.",
             null,
-            "El modificador suspend no es equivalente a @WorkerThread; @WorkerThread es solo una anotación de documentación que no genera errores de compilación. 'suspend' sí tiene semántica real: solo puede llamarse desde corrutinas o funciones suspend."
+            "Una función suspend puede llamarse desde cualquier Dispatcher (Main, IO, Default); no está restringida a IO."
         ]
     },
     {
-        "question": "¿Cuándo se debe usar Dispatchers.IO versus Dispatchers.Default en las corrutinas de Kotlin, y qué los diferencia técnicamente?",
+        "question": "¿Cuándo se debe usar Dispatchers.Main en una corrutina?",
         "options": [
-            "Dispatchers.IO se usa para operaciones de interfaz de usuario que requieren alta precisión visual, y Dispatchers.Default se usa para tareas en segundo plano sin restricciones de tiempo real.",
-            "Dispatchers.IO se usa para operaciones de red, archivos y base de datos (I/O-bound, muchos hilos en espera), optimizado para manejar muchas operaciones bloqueantes simultáneas. Dispatchers.Default se usa para tareas intensivas de CPU (algoritmos, cálculos complejos), optimizado para núcleos disponibles.",
-            "Dispatchers.IO ejecuta las operaciones en el Hilo Principal con prioridad baja para no interferir con el renderizado, y Dispatchers.Default las ejecuta en un hilo de baja prioridad del sistema operativo Android.",
-            "Dispatchers.IO y Dispatchers.Default son intercambiables en la práctica; la diferencia es solo de nomenclatura heredada de versiones antiguas de las corrutinas de Kotlin sin impacto en el rendimiento."
+            "Para actualizar la interfaz gráfica o interactuar con componentes de la UI.",
+            "Para operaciones de red pesadas que requieren alta velocidad de transferencia.",
+            "Para cálculos intensivos de CPU como ordenamiento de grandes conjuntos de datos.",
+            "Para operaciones de lectura y escritura en la base de datos Room."
+        ],
+        "correctIndex": 0,
+        "feedback": "Dispatchers.Main es el hilo principal de Android, el único autorizado para actualizar la UI. Se usa cuando la corrutina necesita emitir un nuevo estado al StateFlow que la UI observa, o cuando manipula directamente componentes de la interfaz.",
+        "distractorReasons": [
+            null,
+            "Las operaciones de red van a Dispatchers.IO (optimizado para entrada/salida de red y disco), no a Dispatchers.Main.",
+            "Los cálculos intensivos de CPU van a Dispatchers.Default (uso de múltiples núcleos), no a Dispatchers.Main.",
+            "Room opera en Dispatchers.IO; ejecutar Room en Dispatchers.Main bloquearía la interfaz y causaría ANR."
+        ]
+    },
+    {
+        "question": "¿Para qué tipo de operaciones está optimizado Dispatchers.IO?",
+        "options": [
+            "Para cálculos matemáticos intensivos que saturan múltiples núcleos del procesador.",
+            "Para lanzar nuevas corrutinas hijas dentro del alcance del viewModelScope.",
+            "Para renderizar animaciones complejas y transformaciones visuales en Compose.",
+            "Para operaciones de red, archivos y base de datos (entrada/salida)."
+        ],
+        "correctIndex": 3,
+        "feedback": "El instructor define: Dispatchers.IO está optimizado para red, archivos y BD. Es el contexto apropiado para llamadas a APIs REST con Retrofit y operaciones de Room, ya que estas operaciones involucran espera de I/O, no cómputo intensivo de CPU.",
+        "distractorReasons": [
+            "Los cálculos matemáticos intensivos que saturan CPU van a Dispatchers.Default, no a Dispatchers.IO.",
+            "Lanzar corrutinas hijas es una operación estructural del scope; no depende del tipo de Dispatcher usado.",
+            "Las animaciones y transformaciones visuales en Compose se ejecutan en el hilo principal (Dispatchers.Main), no en IO.",
+            null
+        ]
+    },
+    {
+        "question": "¿Para qué está diseñado Dispatchers.Default?",
+        "options": [
+            "Para ejecutar código en el Hilo Principal cuando la UI necesita actualizarse.",
+            "Para gestionar la persistencia en disco de SavedStateHandle entre rotaciones.",
+            "Para operaciones de red que requieren múltiples conexiones simultáneas con el servidor.",
+            "Para tareas intensivas de CPU como procesamiento de imágenes, ordenamiento o cálculos complejos."
+        ],
+        "correctIndex": 3,
+        "feedback": "Dispatchers.Default está diseñado para tareas intensivas de CPU. Usa un pool de hilos equivalente al número de núcleos del procesador, optimizando el uso del hardware para cálculos complejos sin bloquear la UI.",
+        "distractorReasons": [
+            "El Hilo Principal de UI es Dispatchers.Main, no Dispatchers.Default.",
+            "SavedStateHandle persiste en disco; eso es una operación de I/O que correspondería a Dispatchers.IO.",
+            "Las conexiones de red van a Dispatchers.IO; Default no es el Dispatcher indicado para operaciones de entrada/salida.",
+            null
+        ]
+    },
+    {
+        "question": "¿Qué es viewModelScope y qué ventaja arquitectónica aporta?",
+        "options": [
+            "Un objeto que inyecta el Repository en el ViewModel durante su inicialización.",
+            "El CoroutineScope vinculado al ciclo de vida del ViewModel que cancela automáticamente sus corrutinas al destruirse.",
+            "Un anotador que marca el ViewModel para que Room pueda persistirlo durante las rotaciones.",
+            "La función que transforma el StateFlow del ViewModel en un State<T> observable por Compose."
         ],
         "correctIndex": 1,
-        "feedback": "El instructor define cada Dispatcher con precisión: Main (UI thread, solo para UI), IO (optimizado para operaciones I/O-bound: tiene un pool grande de hilos porque las operaciones de red/disco pasan mucho tiempo esperando), Default (optimizado para CPU-bound: tiene tantos hilos como núcleos del procesador, ya que siempre están activos haciendo cálculos). Elegir el Dispatcher correcto es crucial para el rendimiento.",
+        "feedback": "viewModelScope es el CoroutineScope vinculado al ciclo de vida del ViewModel. Su ventaja clave: cancela automáticamente todas las corrutinas en curso cuando el ViewModel se destruye, evitando memory leaks y operaciones huérfanas.",
         "distractorReasons": [
-            "Dispatchers.IO no es para operaciones de UI; eso es exclusivamente Dispatchers.Main. Usar IO para UI causaría excepciones de acceso no autorizado al sistema de vistas de Android.",
+            "La inyección del Repository se hace manualmente en el constructor o con Hilt; viewModelScope no cumple esa función.",
             null,
-            "Ninguno de los dos Dispatchers ejecuta en el Hilo Principal; Dispatchers.Main es el único que opera en el UI Thread. Tanto IO como Default usan hilos de fondo del pool de Kotlin.",
-            "IO y Default no son intercambiables: IO tiene un pool grande (hasta 64 hilos o núcleos, lo que sea mayor) para operaciones que esperan mucho, mientras Default tiene tantos hilos como núcleos para operaciones que usan CPU activamente. Usarlos incorrectamente degrada el rendimiento."
+            "No existe ningún anotador que haga a Room persistir el ViewModel; ese mecanismo lo gestiona el ViewModelStore.",
+            "collectAsState() es la función que transforma StateFlow en State<T> para Compose; eso lo hace en la View, no viewModelScope."
         ]
     },
     {
-        "question": "¿Cuál es el propósito del CoroutineScope y por qué el viewModelScope es el scope recomendado para lanzar corrutinas en el ViewModel?",
+        "question": "¿Qué diferencia fundamental existe entre Concurrencia y Paralelismo?",
         "options": [
-            "El CoroutineScope define el Dispatcher por defecto de las corrutinas, y viewModelScope usa Dispatchers.IO como dispatcher por defecto para garantizar que todas las operaciones del ViewModel ocurran en segundo plano.",
-            "El CoroutineScope actúa como el contenedor de dependencias para las corrutinas (similar a Hilt), y viewModelScope inyecta automáticamente el Repository en cada corrutina lanzada desde el ViewModel.",
-            "El CoroutineScope delimita el ciclo de vida y el alcance de las corrutinas. viewModelScope está vinculado al ciclo de vida del ViewModel y cancela automáticamente TODAS sus corrutinas cuando el ViewModel se destruye, evitando fugas de memoria y operaciones huérfanas.",
-            "El CoroutineScope es el hilo virtual donde se ejecutan las corrutinas, y viewModelScope utiliza el Hilo Principal de Android para garantizar que los resultados de las corrutinas puedan actualizar directamente la UI sin withContext()."
+            "La concurrencia es la alternancia (intercalación) de tareas; el paralelismo es la ejecución física simultánea en múltiples núcleos.",
+            "La concurrencia requiere hardware multi-núcleo; el paralelismo puede ocurrir en un solo núcleo.",
+            "La concurrencia ocurre en el Dispatcher.Main; el paralelismo ocurre en el Dispatcher.Default.",
+            "El paralelismo es una técnica de software; la concurrencia es exclusivamente una capacidad del hardware."
+        ],
+        "correctIndex": 0,
+        "feedback": "El instructor define: la Concurrencia estructura el software para gestionar múltiples procesos mediante intercalación de tareas (viable en un solo núcleo). El Paralelismo es ejecución física simultánea que exige hardware multi-núcleo para distribuir cargas.",
+        "distractorReasons": [
+            null,
+            "Es exactamente al revés: la concurrencia puede ocurrir en un solo núcleo; el paralelismo requiere múltiples núcleos físicos.",
+            "Ambas pueden ocurrir en cualquier Dispatcher; no están atadas a Dispatchers.Main ni Dispatchers.Default exclusivamente.",
+            "Ambas son tanto conceptos de hardware como de software; esta división es incorrecta."
+        ]
+    },
+    {
+        "question": "¿Qué es la arquitectura big.LITTLE en el contexto de hardware móvil?",
+        "options": [
+            "Un sistema de archivos dual que separa los datos de las aplicaciones instaladas de los datos de usuario.",
+            "Un patrón de diseño de software donde los ViewModels grandes delegan tareas a ViewModels pequeños.",
+            "Una arquitectura que combina núcleos de alto rendimiento (big) con núcleos de eficiencia energética (LITTLE) para optimizar potencia y batería.",
+            "El sistema de caché en dos niveles (L1 y L2) del procesador ARM que optimiza el acceso a memoria."
         ],
         "correctIndex": 2,
-        "feedback": "El instructor es preciso: 'viewModelScope cancela automáticamente las tareas cuando el ViewModel se destruye'. El CoroutineScope garantiza que las corrutinas no queden huérfanas: si el usuario abandona la pantalla, el ViewModel se destruye y viewModelScope cancela todas las corrutinas en progreso. Sin scope, las corrutinas podrían continuar ejecutándose y actualizar una UI ya destruida (memory leak).",
+        "feedback": "big.LITTLE es la arquitectura de procesadores ARM que combina núcleos de alto rendimiento (big cores, para carga máxima) con núcleos de eficiencia energética (LITTLE cores, para tareas livianas). Esto es fundamental para entender cómo el paralelismo móvil optimiza energía.",
         "distractorReasons": [
-            "viewModelScope usa Dispatchers.Main como dispatcher por defecto, no Dispatchers.IO; el cambio a IO se hace explícitamente con withContext(Dispatchers.IO) dentro de la corrutina cuando se necesita.",
-            "El CoroutineScope no es un contenedor de dependencias; Hilt/Koin son los frameworks de DI en Android. El scope solo gestiona el ciclo de vida de las corrutinas.",
+            "Un sistema de archivos dual no existe como tal en Android; big.LITTLE es una arquitectura de procesador, no de almacenamiento.",
+            "big.LITTLE es un término de hardware de ARM; no existe ningún patrón de software de ViewModels con ese nombre.",
             null,
-            "viewModelScope no ejecuta en el Hilo Principal de forma exclusiva; lanza las corrutinas en Main pero con withContext() pueden cambiar a IO o Default. Si todas las operaciones fueran en Main, seguiríamos bloqueando la UI."
+            "L1 y L2 son niveles de caché del procesador, independientes de la arquitectura big.LITTLE de núcleos de CPU."
         ]
     },
     {
-        "question": "¿Cuál es la diferencia fundamental entre Concurrencia y Paralelismo, y cuál de los dos es viable en un dispositivo con un único núcleo de procesador?",
+        "question": "¿Cuál de las siguientes es una causa principal de un error ANR según el material del instructor?",
         "options": [
-            "La Concurrencia requiere hardware multi-núcleo para distribuir tareas físicamente en simultáneo, y el Paralelismo es la ilusión de simultaneidad mediante intercalación de tareas en un único núcleo.",
-            "La Concurrencia es una propiedad exclusiva de las corrutinas de Kotlin, y el Paralelismo es una propiedad exclusiva de los hilos del sistema operativo; ambos requieren al menos dos núcleos de CPU.",
-            "La Concurrencia es la capacidad de gestionar múltiples procesos mediante intercalación de tareas, siendo viable en un único núcleo. El Paralelismo es la ejecución física simultánea que exige hardware multi-núcleo para distribuir cargas en procesadores independientes.",
-            "Concurrencia y Paralelismo son sinónimos técnicos en el contexto de Android; ambos términos describen la ejecución de código fuera del Hilo Principal mediante el mecanismo de Dispatchers de las corrutinas de Kotlin."
+            "Declarar un ViewModel sin la anotación @HiltViewModel.",
+            "Ejecutar una llamada síncrona a una API de red en el Hilo Principal.",
+            "Tener múltiples NavControllers en el mismo NavHost.",
+            "Usar `collectAsState()` en lugar de `observeAsState()` en un Composable."
+        ],
+        "correctIndex": 1,
+        "feedback": "El instructor lista las causas principales de ANR: Red (llamadas síncronas a APIs en el UI Thread), Disco (lectura/escritura pesada en el hilo principal), y CPU (procesamiento complejo en el hilo UI). Ejecutar una red síncrona en Main es el ejemplo más común.",
+        "distractorReasons": [
+            "No usar @HiltViewModel es un error de inyección de dependencias, no una causa de ANR.",
+            null,
+            "Múltiples NavControllers causan comportamientos de navegación impredecibles, no ANR del Hilo Principal.",
+            "collectAsState() y observeAsState() son equivalentes; usar uno u otro no produce ANR."
+        ]
+    },
+    {
+        "question": "¿A qué se refiere el instructor al comparar una corrutina con 'una pestaña del navegador vs una ventana del sistema operativo'?",
+        "options": [
+            "Una ventana de OS (hilo) es pesada y exclusiva; una pestaña (corrutina) es ligera y vive dentro del mismo proceso.",
+            "Las ventanas del OS son más eficientes que las pestañas del navegador para tareas de red.",
+            "Las corrutinas compilan HTML igual que un navegador compila páginas web para renderizarlas.",
+            "Las corrutinas requieren un navegador web instalado para ejecutarse, igual que las pestañas."
+        ],
+        "correctIndex": 0,
+        "feedback": "La analogía del instructor: una ventana del OS (hilo del sistema) es pesada, con su propio stack y recursos; una pestaña (corrutina) es ligera, vive dentro de la misma ventana/proceso, y miles pueden coexistir sin el costo que implicaría abrir miles de ventanas.",
+        "distractorReasons": [
+            null,
+            "La eficiencia de pestañas vs ventanas no es el punto de la analogía; es sobre el costo de recursos de creación.",
+            "Las corrutinas compilan a máquinas de estados de Kotlin, no tienen relación con la compilación de HTML.",
+            "Las corrutinas no tienen ninguna relación con navegadores web; la analogía es metafórica, no técnica."
+        ]
+    },
+    {
+        "question": "¿Qué ocurre internamente cuando el compilador de Kotlin encuentra el modificador `suspend`?",
+        "options": [
+            "Genera un bloque synchronized() automático para garantizar thread-safety.",
+            "Convierte la función en una función inline para eliminar el overhead de invocación.",
+            "Agrega una anotación @JvmSuspend en el bytecode para que la JVM la gestione como hilo ligero.",
+            "Transforma la función en una máquina de estados mediante la técnica CPS (Continuation Passing Style)."
+        ],
+        "correctIndex": 3,
+        "feedback": "Internamente, el compilador transforma cada función `suspend` usando CPS (Continuation Passing Style): genera una máquina de estados donde cada punto de suspensión representa un estado. El runtime puede pausar y reanudar la ejecución navegando entre estos estados.",
+        "distractorReasons": [
+            "synchronized() es para exclusión mutua entre hilos; suspend no genera ningún bloque de sincronización automático.",
+            "Las funciones inline eliminan el overhead de lambdas; suspend transforma la función en máquina de estados, son mecanismos distintos.",
+            "No existe la anotación @JvmSuspend; el mecanismo es interno del compilador de Kotlin, no una anotación de la JVM.",
+            null
+        ]
+    },
+    {
+        "question": "¿Cuál es el Frame Budget para una pantalla de 120 Hz?",
+        "options": [
+            "16.67 ms por frame.",
+            "5.00 ms por frame.",
+            "33.33 ms por frame.",
+            "8.33 ms por frame."
+        ],
+        "correctIndex": 3,
+        "feedback": "A 120 Hz, el sistema genera 120 frames por segundo: 1000ms / 120 = 8.33 ms por frame. Las pantallas de alta frecuencia de refresco exigen que el Hilo Principal procese cada frame en menos de la mitad del tiempo que a 60 Hz.",
+        "distractorReasons": [
+            "16.67 ms es el Frame Budget de 60 Hz; a 120 Hz el presupuesto se reduce a la mitad.",
+            "5 ms sería 200 Hz; ninguna pantalla móvil comercial opera a esa frecuencia actualmente.",
+            "33.33 ms correspondería a 30 Hz; es más del cuádruple del presupuesto a 120 Hz.",
+            null
+        ]
+    },
+    {
+        "question": "¿Por qué el instructor dice que las corrutinas ofrecen 'asincronía sin bloquear el UI Thread'?",
+        "options": [
+            "Porque usan la memoria de la GPU en lugar de la RAM del sistema para sus operaciones.",
+            "Porque se compilan como bytecode nativo ARM que no pasa por el Hilo Principal durante su ejecución.",
+            "Porque la función suspend libera el hilo actual inmediatamente al pausarse, permitiendo que ese hilo siga procesando otras tareas.",
+            "Porque se ejecutan en un proceso de sistema separado que no comparte memoria con la app."
         ],
         "correctIndex": 2,
-        "feedback": "El instructor distingue precisamente: Concurrencia = intercalación inteligente (el procesador alterna entre tareas tan rápido que parece simultaneidad, viable con un solo núcleo). Paralelismo = ejecución físicamente simultánea en el mismo instante (requiere múltiples núcleos reales). Las corrutinas permiten concurrencia eficiente; el hardware multi-núcleo (como la arquitectura big.LITTLE) permite paralelismo real.",
+        "feedback": "El instructor explica: cuando una corrutina alcanza un punto `suspend`, libera el hilo actual inmediatamente. Ese hilo queda libre para procesar otros eventos (como toques de pantalla), y la corrutina se reanuda más tarde cuando la operación asíncrona completa.",
         "distractorReasons": [
-            "La definición está invertida: es el Paralelismo el que requiere multi-núcleo para ser físicamente simultáneo, y la Concurrencia la que funciona mediante intercalación en un único núcleo.",
-            "La Concurrencia y el Paralelismo no son propiedades exclusivas de corrutinas y threads respectivamente; son conceptos de diseño de sistemas que pueden implementarse con diferentes mecanismos.",
+            "Las corrutinas usan la RAM del dispositivo como cualquier otro código; no tienen acceso especial a la memoria de la GPU.",
+            "Las corrutinas se compilan por el compilador de Kotlin a bytecode JVM normal; no son código nativo ARM que evite el Hilo Principal.",
             null,
-            "Concurrencia y Paralelismo no son sinónimos; son conceptos distintos y el instructor los diferencia explícitamente. Tratarlos como equivalentes confunde el diseño de sistemas concurrentes."
+            "Las corrutinas corren dentro del mismo proceso de la app; no son procesos separados del sistema operativo."
         ]
     },
     {
-        "question": "En la arquitectura big.LITTLE de los procesadores móviles modernos, ¿cuál es la estrategia de optimización que implementan y cómo se relaciona con los conceptos de Concurrencia y Paralelismo?",
+        "question": "En el contexto de concurrencia estructurada, ¿qué garantiza el CoroutineScope?",
         "options": [
-            "La arquitectura big.LITTLE asigna los núcleos grandes (big) exclusivamente al Dispatcher.Main de Android y los núcleos pequeños (LITTLE) al Dispatcher.IO, distribuyendo automáticamente las corrutinas según su tipo.",
-            "La arquitectura big.LITTLE combina núcleos de alto rendimiento (big) para tareas intensivas de CPU (Dispatcher.Default) y núcleos eficientes energéticamente (LITTLE) para tareas de fondo, habilitando Paralelismo real con optimización energética y térmica.",
-            "La arquitectura big.LITTLE replica el modelo del ViewModelStore: los núcleos big almacenan los ViewModels activos y los núcleos LITTLE retienen los NonConfigurationInstances durante los cambios de configuración.",
-            "La arquitectura big.LITTLE es el nombre del patrón de diseño que usa Android para combinar Room (almacenamiento grande/big) con SharedPreferences (almacenamiento pequeño/LITTLE) en la estrategia offline-first."
+            "Que las corrutinas del scope se ejecuten secuencialmente para evitar condiciones de carrera.",
+            "Que el StateFlow emitido dentro del scope sea automáticamente observado por los Composables.",
+            "Que todas las corrutinas del scope comparten el mismo Dispatcher asignado en la creación.",
+            "Que las corrutinas hijas se cancelen automáticamente cuando el scope padre se cancela, garantizando la liberación de recursos."
         ],
-        "correctIndex": 1,
-        "feedback": "big.LITTLE es la arquitectura de procesadores ARM que combina núcleos de alto rendimiento (big cores, para Dispatcher.Default y tareas CPU-intensivas) con núcleos de eficiencia energética (LITTLE cores, para tareas ligeras de fondo). Esto habilita Paralelismo real (varias tareas simultáneas en diferentes núcleos) con optimización de batería y temperatura, crucial en dispositivos móviles.",
+        "correctIndex": 3,
+        "feedback": "El CoroutineScope delimita el ciclo de vida de las corrutinas: cuando el scope se cancela (ej: viewModelScope al destruirse el ViewModel), TODAS las corrutinas hijas se cancelan automáticamente. Esto garantiza la liberación de recursos sin memory leaks.",
         "distractorReasons": [
-            "Android no asigna automáticamente corrutinas a núcleos específicos según big/LITTLE; los Dispatchers gestionan pools de hilos que el SO asigna a núcleos según su scheduler, sin mapeo directo al hardware.",
-            null,
-            "Esta descripción mezcla conceptos de hardware de CPU con el mecanismo de persistencia de ViewModel del framework de Android; no tienen ninguna relación entre sí.",
-            "big.LITTLE es una arquitectura de procesadores ARM (Advanced RISC Machine), no un patrón de diseño de software. Room y SharedPreferences son tecnologías de persistencia de datos completamente diferentes entre sí."
+            "Las corrutinas dentro de un scope no son necesariamente secuenciales; pueden lanzarse en paralelo con launch{}.",
+            "La observación del StateFlow en Compose depende de collectAsState(); no es automática por el scope.",
+            "Las corrutinas dentro de un scope pueden usar diferentes Dispatchers; no están obligadas a compartir el mismo.",
+            null
         ]
     },
     {
-        "question": "¿Por qué se dice que 'nunca bloquees el hilo principal con operaciones de larga duración' es una regla de oro en el desarrollo móvil moderno?",
+        "question": "¿Cuál es la diferencia principal entre las Corrutinas de Kotlin y los Threads tradicionales del sistema operativo?",
         "options": [
-            "Porque el Hilo Principal tiene un límite de 100 instrucciones de Kotlin por segundo establecido por el Android Runtime, y superarlo activa el sistema de throttling de CPU del kernel Linux.",
-            "Porque bloquear el Hilo Principal con operaciones largas consume el Frame Budget (16.67ms/8.33ms), produce jank visible para el usuario, y si el bloqueo supera los 5 segundos genera un ANR que congela completamente la aplicación y puede terminar en cierre forzado.",
-            "Porque el compilador K2 de Kotlin detecta automáticamente las operaciones bloqueantes en el Hilo Principal y lanza una excepción NetworkOnMainThreadException para cualquier tipo de operación larga, no solo de red.",
-            "Porque el sistema de recomposición de Jetpack Compose requiere que el Hilo Principal esté disponible cada 500 milisegundos para actualizar el árbol de composición y detectar cambios en los StateFlows observados."
-        ],
-        "correctIndex": 1,
-        "feedback": "La regla tiene consecuencias en cascada: (1) Cualquier operación larga en el Hilo Principal consume el Frame Budget de 16.67ms, causando frames perdidos y jank. (2) Si la operación dura más, el usuario nota la UI congelada. (3) Si supera 5 segundos, el sistema genera ANR. (4) El usuario puede forzar el cierre, perdiendo datos y dando una reseña de 1 estrella. Las corrutinas con Dispatchers resuelven esto.",
-        "distractorReasons": [
-            "No existe ningún límite de 100 instrucciones por segundo en el Android Runtime; el Hilo Principal puede ejecutar cualquier número de instrucciones dentro del Frame Budget de tiempo (ms), no de cantidad.",
-            null,
-            "NetworkOnMainThreadException sí es lanzada por Android para llamadas de red síncronas en el Hilo Principal, pero no es el compilador K2 quien la detecta; es el sistema en tiempo de ejecución. Además, no abarca todas las operaciones largas (I/O de disco o CPU no lanzan esa excepción específica).",
-            "Jetpack Compose no tiene un ciclo de actualización fijo de 500ms; se actualiza reactivamente cuando los StateFlows o States que observa cambian de valor, sin un intervalo fijo predeterminado."
-        ]
-    },
-    {
-        "question": "Cuando se llama a una función suspend desde una corrutina lanzada en viewModelScope con Dispatchers.Main, ¿cómo se cambia al contexto correcto para ejecutar una operación de base de datos Room sin bloquear la UI?",
-        "options": [
-            "Room detecta automáticamente que se llama desde el Hilo Principal y cambia internamente el contexto de ejecución al Dispatcher.IO sin ninguna intervención del desarrollador.",
-            "El compilador de Kotlin K2 analiza el tipo de retorno de la función DAO y automáticamente envuelve la llamada en withContext(Dispatchers.IO) durante la compilación del bytecode.",
-            "Se usa withContext(Dispatchers.IO) { } para cambiar el Dispatcher dentro de la misma corrutina: el Hilo Principal se libera, la operación de Room corre en el pool de IO, y al terminar el resultado regresa automáticamente al contexto original (Main).",
-            "Se lanza una nueva corrutina independiente con GlobalScope.launch(Dispatchers.IO) para acceder a Room, y se usa un canal (Channel) de Kotlin para transferir el resultado de vuelta al viewModelScope en el Hilo Principal."
+            "Las corrutinas requieren la anotación @Thread para funcionar; los Threads se crean sin anotaciones.",
+            "Los Threads pueden ejecutar código suspend; las corrutinas no pueden bloquear un Thread.",
+            "Las corrutinas son gestionadas por el runtime de Kotlin y no están atadas a un Thread físico del OS, siendo mucho más baratas de crear.",
+            "Los Threads son más eficientes en dispositivos ARM big.LITTLE; las corrutinas solo funcionan en núcleos de eficiencia."
         ],
         "correctIndex": 2,
-        "feedback": "withContext(Dispatchers.IO) es el mecanismo idiomático: dentro de la corrutina del viewModelScope (que corre en Main por defecto), se envuelve la llamada a Room con withContext(Dispatchers.IO) { dao.getAll() }. Esto suspende la corrutina en Main, ejecuta el bloque en IO, y cuando termina, resume la corrutina en Main automáticamente. Un solo hilo de Main, sin bloqueos.",
+        "feedback": "La diferencia clave: los Threads son recursos del SO (costosos, ligados al hardware). Las corrutinas son entidades del runtime de Kotlin: no están atadas a un Thread físico, son baratas de crear, y pueden pausarse/resumirse en diferentes Threads del pool.",
         "distractorReasons": [
-            "Las funciones DAO de Room que usan 'suspend' sí requieren llamarse desde corrutinas, pero Room NO cambia automáticamente el Dispatcher; el desarrollador debe especificar withContext(Dispatchers.IO) explícitamente.",
-            "El compilador K2 no inserta withContext automáticamente; es responsabilidad del desarrollador especificar el Dispatcher correcto. Room puede detectar y lanzar excepción si se usa en el Main thread sin corrutina, pero no resuelve el contexto.",
+            "No existe la anotación @Thread; los Threads se crean con Thread {} o Executors; las corrutinas con launch{}.",
+            "Los Threads NO pueden ejecutar funciones suspend directamente; eso requiere un scope de corrutinas.",
             null,
-            "GlobalScope.launch crea corrutinas sin ciclo de vida vinculado a nada (memory leaks potenciales); se prefiere viewModelScope. Además, withContext es más simple y eficiente que crear una corrutina separada con Channel para pasar el resultado."
+            "Las corrutinas funcionan con cualquier arquitectura de procesador; no hay restricción a núcleos big.LITTLE."
         ]
     },
     {
-        "question": "¿Qué es internamente el mecanismo CPS (Continuation Passing Style) y cómo lo usa el compilador de Kotlin para implementar las corrutinas como máquinas de estados?",
+        "question": "¿Por qué el instructor menciona la arquitectura big.LITTLE en el contexto de Concurrencia vs Paralelismo?",
         "options": [
-            "CPS es el protocolo de comunicación entre el ViewModel y el DAO de Room que permite transmitir consultas SQL de forma asíncrona sin bloquear el pool de hilos del Dispatcher.IO.",
-            "CPS es una técnica donde el compilador de Kotlin transforma las funciones suspend en máquinas de estados finitos: en cada punto de suspensión, el estado actual se guarda en un objeto Continuation, permitiendo reanudar la ejecución desde ese punto cuando la operación asíncrona completa.",
-            "CPS es el sistema de cacheo predictivo del Android Runtime que almacena los resultados de las llamadas a funciones suspend en memoria para evitar repetir operaciones de red idénticas en el mismo CoroutineScope.",
-            "CPS es el mecanismo por el cual Jetpack Compose pasa el estado actual del árbol de composición entre recomposiciones sucesivas, garantizando que solo los nodos afectados sean redibujados en el Hilo Principal."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor menciona CPS como el mecanismo interno. El compilador de Kotlin transforma las funciones suspend: en cada punto de suspensión (cada llamada a otra función suspend), genera una 'continuación' que captura el estado actual (variables locales, posición en el código). Cuando la operación asíncrona completa, se reanuda desde esa continuación. Esto hace que las corrutinas parezcan código secuencial pero sean máquinas de estados internamente.",
-        "distractorReasons": [
-            "CPS no es un protocolo de comunicación entre ViewModel y Room; es un patrón de programación funcional que el compilador de Kotlin usa internamente para transformar funciones suspend en código de máquina de estados.",
-            null,
-            "No existe un sistema de cacheo automático de resultados suspend en ART llamado CPS; la caché de llamadas de red se implementa manualmente con interceptores de OkHttp o con la estrategia offline-first usando Room.",
-            "El mecanismo de recomposición selectiva de Compose no se llama CPS; Compose usa un árbol de composición con invalidaciones selectivas para saber qué Composables redibujar. CPS es un concepto de programación de corrutinas."
-        ]
-    },
-    {
-        "question": "Si una app de Android intenta realizar una llamada HTTP síncrona (sin corrutinas) directamente en el Hilo Principal, ¿qué respuesta dará el sistema Android en tiempo de ejecución?",
-        "options": [
-            "El sistema ejecutará la llamada en un hilo de baja prioridad automáticamente, limitando su velocidad para evitar la saturación del Hilo Principal durante el renderizado de la interfaz.",
-            "El sistema lanzará una NetworkOnMainThreadException en tiempo de ejecución, deteniendo inmediatamente la ejecución en el Hilo Principal e impidiendo que la operación de red se complete.",
-            "El sistema permitirá la operación de red pero mostrará una advertencia en Logcat recomendando migrar a corrutinas, sin interrumpir la ejecución para garantizar compatibilidad con código legado.",
-            "El sistema redirigirá automáticamente la llamada HTTP al Dispatcher.IO mediante el mecanismo de intercepción de OkHttp, completando la operación de forma transparente sin bloquear la UI."
-        ],
-        "correctIndex": 1,
-        "feedback": "Android tiene una protección explícita: si se intenta hacer una operación de red síncrona en el UI Thread, el sistema lanza NetworkOnMainThreadException inmediatamente. Esto es una política de seguridad de Android para prevenir ANRs causados por red síncrona. La solución son las corrutinas con Dispatchers.IO, que mueven la operación a un hilo secundario respetando el Frame Budget.",
-        "distractorReasons": [
-            "Android no tiene un mecanismo de 'baja prioridad automática' para operaciones bloqueantes en el UI Thread; la protección es mediante excepción, no mediante throttling o reprogramación automática.",
-            null,
-            "Android no muestra solo una advertencia; lanza una excepción real que termina la ejecución. No existe modo de compatibilidad para código legado con red síncrona en el UI Thread.",
-            "OkHttp no redirige automáticamente las llamadas al Dispatcher.IO; Retrofit con corrutinas sí ejecuta en IO cuando el desarrollador marca la función de la interfaz como suspend, pero eso no es automático para llamadas síncronas."
-        ]
-    },
-    {
-        "question": "Cuando se usa 'launch' en viewModelScope para lanzar una corrutina, ¿qué ocurre con esa corrutina si el usuario navega hacia atrás y el ViewModel es destruido mientras la corrutina está en progreso?",
-        "options": [
-            "La corrutina continúa ejecutándose en segundo plano hasta completar su operación actual, ya que el Dispatcher.IO tiene su propio ciclo de vida independiente del ViewModel.",
-            "La corrutina es adoptada automáticamente por el NavController que actúa como nuevo scope padre, garantizando que las operaciones en progreso lleguen a completarse sin memory leaks.",
-            "viewModelScope cancela automáticamente todas sus corrutinas hijas cuando el ViewModel se destruye. La corrutina en progreso recibe una CancellationException y se detiene de forma cooperativa, liberando todos sus recursos.",
-            "La corrutina lanza una IllegalStateException indicando que el ViewModel ya no está disponible, y Android la reinicia automáticamente con un nuevo ViewModel cuando el usuario vuelva a la pantalla."
+            "Para explicar por qué las apps Android deben compilarse con soporte para ARM64 y x86.",
+            "Porque los núcleos de eficiencia (LITTLE) ejecutan las corrutinas suspend y los núcleos de rendimiento (big) ejecutan Dispatchers.Main.",
+            "Para ilustrar cómo el hardware móvil moderno puede ejecutar paralelismo real distribuyendo cargas en sus diferentes núcleos físicos.",
+            "Para demostrar que el Dispatcher.Default usa los núcleos big y el Dispatcher.IO usa los núcleos LITTLE."
         ],
         "correctIndex": 2,
-        "feedback": "Esta es una de las ventajas principales de viewModelScope: implementa el principio de 'concurrencia estructurada'. Cuando el ViewModel se destruye (porque la pantalla se cierra), el scope cancela automáticamente todas sus corrutinas hijas. La corrutina recibe una CancellationException (que no es un error, es una señal de cancelación), libera recursos y termina limpiamente, sin memory leaks.",
+        "feedback": "El instructor menciona big.LITTLE para ilustrar la diferencia entre concurrencia y paralelismo: big.LITTLE es hardware diseñado para paralelismo real (ejecución simultánea en múltiples núcleos físicos). La concurrencia, en cambio, puede ocurrir en un solo núcleo mediante intercalación.",
         "distractorReasons": [
-            "El Dispatcher.IO no tiene ciclo de vida propio vinculado al ViewModel; es solo un pool de hilos. Si se usara GlobalScope en lugar de viewModelScope, la corrutina sí continuaría, pero eso sería un memory leak.",
-            "El NavController gestiona la pila de navegación; no adopta corrutinas ni actúa como scope padre de operaciones asíncronas del ViewModel. Cada ViewModel tiene su propio scope independiente.",
+            "El soporte para ARM64/x86 es un tema de compatibilidad de compilación; no es el punto de la mención de big.LITTLE.",
+            "No existe una asignación fija donde los núcleos LITTLE ejecuten suspend y los big ejecuten Main; el scheduler del OS decide.",
             null,
-            "No existe una IllegalStateException automática ni un reinicio de corrutinas por parte de Android; la cancelación del scope es el mecanismo correcto y cooperativo para terminar corrutinas ante la destrucción del ViewModel."
+            "No existe ninguna asignación directa entre Dispatchers específicos y tipos de núcleos big.LITTLE en el runtime de Kotlin."
         ]
     },
     {
-        "question": "¿En qué escenario específico se debe usar Dispatchers.Default en lugar de Dispatchers.IO, y por qué el uso incorrecto entre ambos puede degradar el rendimiento de la aplicación?",
+        "question": "¿Qué problema específico resuelve el uso de `viewModelScope.launch { }` para las llamadas a Retrofit?",
         "options": [
-            "Dispatchers.Default se usa para actualizar directamente la UI de Compose sin pasar por el Hilo Principal, siendo más eficiente que Dispatchers.Main para actualizaciones frecuentes de StateFlow.",
-            "Dispatchers.Default se usa para tareas intensivas de CPU (como ordenar listas grandes, procesar imágenes, calcular rutas) que mantienen la CPU activa. Usar IO para estas tareas desperdiciaría hilos bloqueados esperando I/O que nunca llega, y usar Default para operaciones I/O desaprovecharía su pool especializado.",
-            "Dispatchers.Default se usa exclusivamente para pruebas unitarias de corrutinas, ya que corre de forma determinista en un único hilo sin paralelismo real, facilitando la reproducción de errores de concurrencia.",
-            "Dispatchers.Default y Dispatchers.IO son intercambiables para operaciones de red con Retrofit, siendo Default más eficiente cuando la respuesta JSON supera los 100KB de tamaño de payload."
+            "Permite que la llamada de red se ejecute en un hilo secundario sin bloquear el Hilo Principal, y se cancela si el ViewModel se destruye.",
+            "Encripta las cabeceras HTTP de la solicitud para cumplir con los requisitos de seguridad de Android.",
+            "Gestiona los reintentos automáticos si la llamada falla por timeout de red.",
+            "Convierte automáticamente el JSON de la respuesta al modelo de datos Kotlin sin Gson ni Moshi."
         ],
-        "correctIndex": 1,
-        "feedback": "El instructor define cada Dispatcher por su naturaleza de trabajo: IO tiene un pool grande (hasta 64 hilos) porque las operaciones I/O pasan mucho tiempo esperando (no usan CPU activamente). Default tiene tantos hilos como núcleos del procesador porque las tareas CPU-intensivas siempre están calculando. Mezclarlos degrada: usar IO para CPU limita los núcleos disponibles; usar Default para I/O agota el pool con hilos bloqueados esperando.",
+        "correctIndex": 0,
+        "feedback": "viewModelScope.launch {} resuelve dos problemas: (1) ejecuta la llamada en un contexto secundario (con withContext(Dispatchers.IO)) sin bloquear el Hilo Principal, y (2) cancela automáticamente la operación si el ViewModel se destruye, evitando leaks.",
         "distractorReasons": [
-            "Dispatchers.Default nunca debe usarse para actualizar la UI de Compose; eso es exclusivo de Dispatchers.Main. Actualizar UI desde un hilo no-Main lanzaría una excepción en Android.",
             null,
-            "No existe un Dispatcher especial para pruebas unitarias llamado Default; para testing de corrutinas se usa TestCoroutineDispatcher o UnconfinedTestDispatcher de la librería kotlinx-coroutines-test.",
-            "Dispatchers.Default y Dispatchers.IO no son intercambiables para operaciones de red; el tamaño del payload JSON no determina qué Dispatcher usar. La red siempre es I/O-bound y debe usar Dispatchers.IO."
-        ]
-    },
-    {
-        "question": "Considerando que tanto ViewModel como SavedStateHandle son mecanismos de persistencia de estado, ¿cuál es el escenario técnico exacto donde SavedStateHandle es imprescindible y el ViewModel solo no es suficiente?",
-        "options": [
-            "SavedStateHandle es imprescindible cuando la aplicación necesita compartir estado entre dos ViewModels de pantallas diferentes, ya que el ViewModel solo puede compartir datos dentro de la misma pantalla.",
-            "SavedStateHandle es imprescindible en el Process Death: cuando Android necesita RAM y mata el proceso completo de la app, el ViewModel se destruye con él (ya que vive en RAM), pero SavedStateHandle serializa el estado en el disco del sistema y lo restaura cuando el usuario regresa.",
-            "SavedStateHandle es imprescindible únicamente en aplicaciones que usan bases de datos cifradas con SQLCipher, ya que el ViewModel no puede retener referencias a recursos criptográficos durante la rotación de pantalla.",
-            "SavedStateHandle es imprescindible cuando la aplicación se ejecuta en dispositivos Android Go (edición de bajo costo), ya que estos dispositivos tienen un límite de 128MB de RAM que el ViewModel excede regularmente."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor es preciso: 'SavedStateHandle sobrevive a la Muerte del Proceso iniciada por el sistema por falta de RAM.' Cuando Android mata el proceso (no solo recrea la Activity): el ViewModel desaparece con él porque vive en RAM. SavedStateHandle usa el mecanismo onSaveInstanceState del sistema para serializar en disco los valores registrados, restaurándolos cuando el usuario vuelve a la app.",
-        "distractorReasons": [
-            "Para compartir estado entre ViewModels de diferentes pantallas se usa un ViewModel compartido a nivel del NavGraph o del Activity; SavedStateHandle no es el mecanismo para compartir estado entre pantallas.",
-            null,
-            "SQLCipher y la encriptación de bases de datos no tienen relación con el mecanismo de SavedStateHandle; este es un mecanismo de persistencia de estado UI ligero, no un gestor de recursos criptográficos.",
-            "SavedStateHandle es necesario en TODOS los dispositivos Android, independientemente de su cantidad de RAM; Process Death puede ocurrir en cualquier dispositivo cuando el sistema necesita liberar memoria."
-        ]
-    },
-    {
-        "question": "En la comparativa de modelos de concurrencia entre Android e iOS que presenta el instructor, ¿hacia qué convergencia señala el material como tendencia del ecosistema móvil moderno?",
-        "options": [
-            "Android e iOS convergen hacia el abandono completo del modelo multi-hilo en favor de procesamiento asíncrono exclusivamente basado en WebAssembly y workers del navegador web embebido.",
-            "Android e iOS convergen hacia modelos de concurrencia estructurada para hardware móvil: Android con corrutinas de Kotlin y iOS con Swift Concurrency (async/await y Actors), ambos diseñados para concurrencia cooperativa sin bloquear el hilo principal.",
-            "Android e iOS convergen hacia el uso exclusivo de Kotlin Multiplatform como único lenguaje de programación para ambas plataformas, compartiendo el 100% del código de concurrencia sin diferencias de API.",
-            "Android e iOS convergen hacia el modelo de concurrencia basado en callbacks de JavaScript mediante el motor V8 de Google, unificando el desarrollo móvil con el ecosistema de React Native."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor concluye que 'Android e iOS convergen hacia modelos de concurrencia estructurada para hardware móvil'. Android usa corrutinas de Kotlin (con viewModelScope, Dispatchers, suspend), iOS usa Swift Concurrency (async/await, Actors). Ambos son sistemas de concurrencia cooperativa que evitan bloquear el hilo de UI principal y gestionan automáticamente el ciclo de vida de las tareas asíncronas.",
-        "distractorReasons": [
-            "WebAssembly es una tecnología de ejecución en navegadores web; no es el modelo de concurrencia hacia el que convergen los sistemas operativos móviles nativos Android e iOS.",
-            null,
-            "Kotlin Multiplatform permite compartir código de negocio entre plataformas, pero cada plataforma mantiene su propio modelo de concurrencia nativo (corrutinas en Android, Swift Concurrency en iOS); no es el 100% del código compartido.",
-            "V8 y React Native son tecnologías de desarrollo web/híbrido; el material del instructor se enfoca en desarrollo nativo. La convergencia es en el paradigma de concurrencia estructurada, no en tecnologías web."
-        ]
-    },
-    {
-        "question": "¿Por qué el instructor afirma que las corrutinas de Kotlin ofrecen 'asincronía sin bloquear el UI Thread mediante CPS y máquinas de estados'?",
-        "options": [
-            "Porque las corrutinas de Kotlin se compilan a código nativo mediante LLVM que ejecuta en un co-procesador dedicado del SoC móvil, separado físicamente del núcleo que ejecuta el Hilo Principal.",
-            "Porque el compilador de Kotlin transforma el código aparentemente secuencial de las funciones suspend en máquinas de estados que el runtime ejecuta cooperativamente: cuando el Hilo Principal encuentra un punto de suspensión, guarda el estado (Continuation) y libera el hilo, sin bloqueos físicos.",
-            "Porque Jetpack Compose implementa un scheduler de corrutinas integrado en el árbol de composición que redistribuye automáticamente las cargas de trabajo entre el Hilo Principal y los hilos secundarios sin intervención del desarrollador.",
-            "Porque el Android Runtime ART incluye un intérprete de bytecode especializado para funciones suspend que las ejecuta en microsegundos sin necesitar hilos secundarios, siendo más eficiente que cualquier implementación de threads tradicionales."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor menciona explícitamente CPS y máquinas de estados en las conclusiones. El proceso es: (1) El compilador transforma la función suspend en una máquina de estados (cada punto de suspensión es un estado). (2) Cuando se llega a un punto de suspensión, el estado actual se guarda en una Continuation. (3) El hilo se libera. (4) Cuando la operación asíncrona completa, la máquina de estados reanuda desde donde se pausó. Sin bloqueos reales.",
-        "distractorReasons": [
-            "Las corrutinas de Kotlin no se compilan a código LLVM ni usan co-procesadores especiales; el compilador de Kotlin genera bytecode JVM (o código nativo con K/N), que corre en la JVM/ART del dispositivo estándar.",
-            null,
-            "Compose no tiene un scheduler de corrutinas integrado; viewModelScope, lifecycleScope y rememberCoroutineScope son los scopes disponibles en el contexto Compose, pero son mecanismos de Kotlin/Lifecycle, no de Compose.",
-            "ART no tiene un intérprete especializado para funciones suspend; CPS es una transformación del compilador de Kotlin que genera código de máquina de estados normal en bytecode JVM, sin ningún soporte especial del runtime."
-        ]
-    },
-    {
-        "question": "En un escenario donde se necesita cargar datos de una API REST y luego guardarlos en Room, ¿cuál es la secuencia correcta de Dispatchers a usar dentro de una corrutina de viewModelScope?",
-        "options": [
-            "Todo el flujo debe ejecutarse en Dispatchers.Main para garantizar que tanto la llamada de red como la escritura en Room tengan acceso directo al contexto de UI y puedan actualizar el StateFlow sin withContext adicionales.",
-            "La llamada de red debe ejecutarse en Dispatchers.Default (CPU-intensiva) y la escritura en Room en Dispatchers.IO (disco), cambiando de Dispatcher con withContext() en cada paso del flujo de datos.",
-            "Ambas operaciones (red y Room) se ejecutan en Dispatchers.IO mediante withContext(Dispatchers.IO) ya que tanto las llamadas de red como el acceso a base de datos son operaciones I/O-bound que el pool de IO gestiona de forma óptima.",
-            "La llamada de red debe lanzarse con un GlobalScope.launch separado para evitar que la operación de Room cancele la solicitud HTTP si el ViewModel se destruye antes de que el servidor responda."
-        ],
-        "correctIndex": 2,
-        "feedback": "Tanto las llamadas de red (HTTP via Retrofit) como las operaciones de base de datos (Room) son operaciones I/O-bound: pasan tiempo esperando respuestas externas sin usar CPU activamente. Por eso ambas van en Dispatchers.IO. El flujo idiomático es: viewModelScope.launch { withContext(Dispatchers.IO) { val data = apiService.getData(); dao.insert(data) } }. Solo se regresa a Main para actualizar el StateFlow.",
-        "distractorReasons": [
-            "Ejecutar red y Room en Dispatchers.Main bloquearía el Hilo Principal, causando jank y potencialmente ANR; es exactamente lo que se debe evitar con el modelo de corrutinas.",
-            "Las llamadas de red no son CPU-intensivas; son I/O-bound. Usar Dispatchers.Default para red desperdiciaría el pool de CPU con hilos esperando respuestas de servidor sin hacer cálculos.",
-            null,
-            "GlobalScope crea corrutinas sin ciclo de vida vinculado, generando memory leaks potenciales. viewModelScope es preferido precisamente porque cancela las operaciones cuando el ViewModel muere, incluyendo operaciones de red a medias."
-        ]
-    },
-    {
-        "question": "¿Cuál de los siguientes ejemplos ilustra correctamente el uso del modificador 'suspend' con el Dispatcher correcto para una consulta a Room Database?",
-        "options": [
-            "fun getAllTasks(): List<Task> { return dao.getAll() } ejecutada directamente en el Hilo Principal desde un Composable.",
-            "suspend fun getAllTasks(): List<Task> = withContext(Dispatchers.Main) { dao.getAll() } para garantizar que el resultado esté disponible en el hilo de UI.",
-            "suspend fun getAllTasks(): List<Task> = withContext(Dispatchers.IO) { dao.getAll() } ejecutada desde una corrutina en viewModelScope, liberando el Hilo Principal durante la consulta.",
-            "fun getAllTasks(): Flow<List<Task>> = GlobalScope.async(Dispatchers.IO) { dao.getAllFlow() }.await() para convertir el Flow en un resultado inmediato usable desde cualquier contexto."
-        ],
-        "correctIndex": 2,
-        "feedback": "El patrón correcto es: función suspend + withContext(Dispatchers.IO) + dao method. Esto garantiza: (1) Solo puede llamarse desde corrutinas (suspend). (2) La operación de BD corre en el pool I/O sin bloquear el Main. (3) El resultado regresa automáticamente al contexto del llamante (Main) cuando termina. Es el patrón exacto que muestra el instructor para funciones DAO one-shot.",
-        "distractorReasons": [
-            "Una función sin suspend que llama directamente a Room en el Hilo Principal lanzaría una IllegalStateException (si está en el thread principal sin corrutina) o bloquearía el UI Thread causando jank/ANR.",
-            "withContext(Dispatchers.Main) para acceder a Room ejecutaría la consulta de BD en el Hilo Principal, bloqueándolo durante la consulta y potencialmente causando ANR. Room está diseñado para correr en IO.",
-            null,
-            "GlobalScope.async crea corrutinas sin ciclo de vida vinculado (memory leaks); además .await() en el hilo que llama bloquearía ese hilo si no está en una corrutina. Para flujos observables de Room se usa Flow<T> directamente sin async/await."
-        ]
-    },
-    {
-        "question": "Considerando el concepto del Frame Budget y la regla de oro del Hilo Principal, ¿qué impacto tiene un Garbage Collector (GC) pause del ART en la experiencia del usuario?",
-        "options": [
-            "Un GC pause del ART no tiene ningún impacto en el Frame Budget ya que el Garbage Collector opera exclusivamente en un hilo secundario dedicado que nunca interfiere con el renderizado de la interfaz.",
-            "Un GC pause puede consumir milisegundos del Frame Budget disponible (16.67ms a 60Hz), reduciendo el tiempo que el Hilo Principal tiene para procesar eventos y renderizar el frame. Si la pausa es larga, el frame se pierde y el usuario percibe jank.",
-            "Un GC pause del ART siempre dura exactamente 16ms, lo que provoca sistemáticamente la pérdida de un frame completo en dispositivos de 60Hz pero no afecta a los de 120Hz que tienen mayor margen de tiempo.",
-            "Un GC pause activa automáticamente el modo de Parallelism real en la arquitectura big.LITTLE, distribuyendo la carga del Garbage Collector entre todos los núcleos disponibles sin impactar el Frame Budget del Hilo Principal."
-        ],
-        "correctIndex": 1,
-        "feedback": "El Garbage Collector de ART puede causar 'stop-the-world pauses' (aunque ART los minimiza con GC concurrente). Estas pausas consumen parte del Frame Budget: si el GC tarda 5ms y el renderizado necesita otros 15ms, en 60Hz (16.67ms presupuesto) se pierde el frame y aparece jank. Por eso se recomienda evitar crear objetos innecesarios en bucles de animación o en el Hilo Principal.",
-        "distractorReasons": [
-            "El Garbage Collector de ART puede, en algunas situaciones, pausar brevemente el Hilo Principal; aunque ART implementa GC concurrente mayoritariamente, las pausas de sincronización no son siempre cero en el Hilo Principal.",
-            null,
-            "Las pausas del GC no tienen una duración fija de 16ms; varían según la cantidad de objetos a recoger y el tipo de colección. ART implementa diferentes tipos de GC (Concurrent Mark-Sweep, Concurrent Copying) con duraciones variables.",
-            "El GC no activa un modo especial de paralelismo en big.LITTLE; ART gestiona el GC en sus propios hilos. El GC concurrente de ART reduce las pausas pero no distribuye la carga entre núcleos de forma transparente al Frame Budget."
+            "La encriptación de cabeceras HTTP se configura en el OkHttpClient con interceptores; no es función del viewModelScope.",
+            "Los reintentos automáticos son responsabilidad de la librería de red (OkHttp retry, Retrofit) o de lógica personalizada; no del scope.",
+            "La deserialización JSON requiere Gson, Moshi o Kotlinx; el scope de corrutinas no hace eso automáticamente."
         ]
     }
 ];
-
 module.exports = questionsRDA3Tema10;

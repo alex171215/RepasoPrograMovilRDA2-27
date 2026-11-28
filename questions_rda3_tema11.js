@@ -1,412 +1,394 @@
 const questionsRDA3Tema11 = [
     {
-        "question": "¿Cuál es la premisa fundamental de la estrategia 'Offline-First' en el diseño de aplicaciones móviles modernas y qué problema histórico resuelve?",
+        "question": "¿Cuál es la premisa fundamental de la estrategia 'Offline-First' en aplicaciones móviles modernas?",
         "options": [
-            "Offline-First significa que la aplicación no requiere permisos de internet en el AndroidManifest.xml, operando exclusivamente con datos estáticos embebidos en el APK sin posibilidad de actualizaciones remotas.",
-            "Offline-First es la estrategia donde la aplicación usa la persistencia local (Room) como fuente principal de datos, funciona completamente sin internet y usa la red como canal asíncrono de actualización, resolviendo el problema histórico de las apps 1.0 que quedaban completamente inutilizables sin conexión.",
-            "Offline-First es el modo de depuración de Android Studio que permite ejecutar aplicaciones en emuladores sin conexión a los servicios de Google Play, útil para pruebas unitarias de la Data Layer.",
-            "Offline-First es el nombre del patrón de Clean Architecture que prioriza el Domain Layer sobre la Data Layer, garantizando que la lógica de negocio nunca dependa de la disponibilidad de la red externa."
+            "Que la app no debe hacer ninguna llamada de red y funcione completamente en modo avión.",
+            "Que la app use la red como canal asíncrono de actualización pero funcione de forma resiliente sin conexión.",
+            "Que Room reemplace completamente a Retrofit y la app no necesite servidor backend.",
+            "Que los datos locales se sincronicen en tiempo real con Firebase sin intervención del usuario."
         ],
         "correctIndex": 1,
-        "feedback": "El instructor es directo: 'El diseño móvil profesional se rige bajo la premisa del diseño centrado en los datos y la resiliencia sin conexión (offline-first).' Las apps 1.0 dependían totalmente del servidor y quedaban inutilizables sin red. El estándar moderno: Room persiste los datos localmente, la app funciona siempre, y Retrofit sincroniza de forma asíncrona cuando hay conexión.",
+        "feedback": "El instructor define Offline-First como la premisa de que la app usa la red como un canal asíncrono de actualización, pero el estado del negocio persiste localmente. La app sigue funcionando sin internet gracias a Room como sistema de soporte vital.",
         "distractorReasons": [
-            "Offline-First no tiene relación con los permisos del Manifest; una app offline-first puede y debe declarar permiso de internet para sincronizar. Es una estrategia arquitectónica, no de permisos.",
+            "Offline-First no significa eliminar la red; significa que la app es resiliente sin ella, no que la evite por completo.",
             null,
-            "El modo offline de Android Studio es una configuración de la herramienta de desarrollo, completamente independiente de la estrategia arquitectónica Offline-First para apps en producción.",
-            "Offline-First es una estrategia de persistencia y conectividad, no una nomenclatura de Clean Architecture. No describe la priorización de capas sino la estrategia de acceso a datos ante la inestabilidad de red."
+            "Room y Retrofit son complementarios en Offline-First; no se reemplazan; Room persiste localmente y Retrofit sincroniza remotamente.",
+            "Firebase es un backend-as-a-service externo; Offline-First se implementa con Room local independientemente de qué backend use la app."
         ]
     },
     {
-        "question": "Al comparar SQLite nativo con Room ORM, ¿cuál es la diferencia más crítica en términos de detección de errores que hace a Room significativamente más seguro en producción?",
+        "question": "¿Cuál es la diferencia crítica entre SQLite nativo y un ORM como Room en la validación de errores?",
         "options": [
-            "Room detecta automáticamente las transacciones incompletas en tiempo de ejecución y las revierte sin necesidad de bloques try-catch, mientras SQLite nativo requiere manejo manual de rollbacks.",
-            "Room valida las consultas SQL en TIEMPO DE COMPILACIÓN, haciendo que errores tipográficos o esquemas incorrectos impidan la construcción del ejecutable. SQLite nativo valida en tiempo de EJECUCIÓN, pudiendo causar crashes en producción ante el usuario final.",
-            "Room encripta automáticamente todas las consultas SQL usando el sistema de seguridad del Android Keystore, mientras SQLite nativo almacena las consultas en texto plano exponiéndolas a ataques de inyección SQL.",
-            "Room usa el compilador K2 para generar bytecode optimizado de las consultas SQL durante la construcción, siendo hasta 10 veces más rápido que SQLite nativo para operaciones CRUD complejas en dispositivos de gama baja."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor cita textualmente: 'Las consultas SQL erróneas impiden la construcción del ejecutable.' Esta es la ventaja más crítica de Room: si escribes @Query('SELECT * FROM tablaInexistente'), Room falla en tiempo de compilación, antes de que el APK se genere. Con SQLite nativo, ese error solo aparece cuando el usuario ejecuta esa operación específica, causando un crash en producción.",
-        "distractorReasons": [
-            "El manejo de rollbacks en SQLite se implementa con transacciones y try-catch; Room usa @Transaction para garantizar ACID, pero no hace rollbacks automáticos sin que el desarrollador los programe explícitamente.",
-            null,
-            "Room no encripta las consultas SQL de forma predeterminada; para encriptación se usa SQLCipher o EncryptedSharedPreferences. La protección de Room es de tipo-safety y validación de esquemas, no criptográfica.",
-            "Room genera código (DAOs) en tiempo de compilación para evitar reflexión, pero no es 'hasta 10 veces más rápido'; su ventaja principal es de seguridad de tipos y detección temprana de errores, no necesariamente de rendimiento bruto de SQL."
-        ]
-    },
-    {
-        "question": "La analogía que usa el instructor para explicar la diferencia entre SQLite nativo y Room es 'trabajar con SQLite directo es equivalente a gestionar un archivo físico de documentos en papel'. ¿Qué aspecto técnico específico ilustra esta comparación?",
-        "options": [
-            "Ilustra que SQLite es más lento que Room ya que buscar documentos en papel es más lento que buscar en un archivo digital, siendo Room equivalente a un sistema de archivos electrónico optimizado.",
-            "Ilustra que SQLite nativo requiere manipulación manual de registros (cadenas SQL escritas a mano, cursores manuales), con alto riesgo de errores tipográficos y sin validación automática, igual que gestionar documentos físicos donde un error de escritura puede archivar un documento en el lugar equivocado.",
-            "Ilustra que SQLite solo puede almacenar datos de tipo texto (como documentos de papel), mientras Room permite almacenar tipos de datos complejos como listas, mapas y objetos anidados mediante TypeConverters.",
-            "Ilustra que SQLite es una tecnología obsoleta que debe reemplazarse completamente por Room, igual que los archivos físicos de papel han sido reemplazados por sistemas digitales en las empresas modernas."
-        ],
-        "correctIndex": 1,
-        "feedback": "La analogía captura la fragilidad del SQLite nativo: buscar un documento en un archivo físico requiere saber exactamente dónde está, escribir correctamente la etiqueta, y no cometer errores de archivo. Un error y el documento se pierde. Con SQL nativo es igual: una cadena mal escrita ('SELCT' en vez de 'SELECT', nombre de columna incorrecto) causa un crash en producción. Room elimina este riesgo con validación en compilación.",
-        "distractorReasons": [
-            "La analogía no trata sobre velocidad sino sobre fragilidad y riesgo de errores manuales; SQLite no es necesariamente más lento que Room para operaciones simples.",
-            null,
-            "SQLite puede almacenar múltiples tipos de datos (INTEGER, TEXT, REAL, BLOB); Room también usa TypeConverters para tipos complejos. La analogía no trata sobre los tipos de datos sino sobre el proceso manual y propenso a errores de gestión directa.",
-            "SQLite no es una tecnología obsoleta; Room está construido SOBRE SQLite y lo usa internamente. Room es una capa de abstracción que simplifica y hace seguro el uso de SQLite, no su reemplazo."
-        ]
-    },
-    {
-        "question": "¿Cuáles son los tres componentes fundamentales de Room Database y cuál es la responsabilidad específica de cada uno?",
-        "options": [
-            "@ViewModel gestiona el ciclo de vida de los datos, @Repository abstrae el acceso a datos, @UseCase encapsula la lógica de negocio pura para mantener el Domain Layer independiente de Android.",
-            "@Entity define la estructura lógica de las tablas mapeando clases de datos a registros físicos, @Dao define métodos para consultas seguras y observables, @Database actúa como punto central de conexión que coordina los DAOs y la base de datos subyacente.",
-            "@Schema define el esquema completo de la base de datos en XML, @Query ejecuta las consultas SQL directamente en el Hilo Principal, @Migration gestiona las actualizaciones del esquema entre versiones de la app.",
-            "@PrimaryKey identifica únicamente cada fila de la tabla, @ForeignKey establece relaciones entre tablas, @Index acelera las consultas mediante estructuras de árbol B+ gestionadas automáticamente por SQLite."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor define los tres componentes con precisión: @Entity = clase Kotlin anotada que mapea a una tabla de SQLite. @Dao = interfaz con métodos anotados (@Query, @Insert, @Delete) que Room implementa automáticamente. @Database = clase abstracta que Room implementa como la base de datos principal, coordinando el acceso a través de los DAOs y gestionando la conexión subyacente con SQLite.",
-        "distractorReasons": [
-            "@ViewModel, @Repository y @UseCase son componentes de la arquitectura MVVM y Clean Architecture de Android, no componentes específicos de Room Database. Room tiene sus propias anotaciones para los tres pilares.",
-            null,
-            "@Schema, @Query directamente en Main, y @Migration no forman la trinidad fundamental de Room; @Query es una anotación de los DAOs, no un componente independiente, y @Migration existe pero no es uno de los tres pilares básicos.",
-            "@PrimaryKey, @ForeignKey e @Index son anotaciones complementarias de las Entities de Room, no los tres componentes fundamentales. Los tres pilares son @Entity, @Dao y @Database."
-        ]
-    },
-    {
-        "question": "¿Por qué es una buena práctica de ingeniería usar @ColumnInfo(name = 'num_mat') para mapear el campo 'matricula' en una Entity de Room, en lugar de usar el nombre del campo Kotlin directamente?",
-        "options": [
-            "Porque @ColumnInfo(name=) aplica encriptación automática al valor de esa columna usando el Android Keystore, garantizando que los datos sensibles como números de matrícula no sean accesibles sin autenticación biométrica.",
-            "Porque @ColumnInfo(name=) desacopla el nombre de la variable en el código Kotlin del nombre físico de la columna en la tabla de SQLite. Si el desarrollador renombra la variable en el código (refactoring), el nombre de la columna en la base de datos no cambia, previniendo roturas en producción con usuarios que ya tienen la DB instalada.",
-            "Porque @ColumnInfo(name=) es obligatorio para todas las columnas de tipo String en Room; sin él, el compilador no puede generar el código de acceso correcto al DAO y lanza un error de compilación.",
-            "Porque @ColumnInfo(name=) activa la compresión automática de datos en disco para ese campo, reduciendo el tamaño de la base de datos SQLite en un 40% promedio en dispositivos Android Go de almacenamiento limitado."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor explica: '@ColumnInfo permite desacoplar el nombre de los campos de la clase de los nombres físicos de las columnas... esto previene roturas en producción.' Si tienes val matricula: String y la columna se llama 'num_mat', puedes renombrar la variable a val numeroMatricula en Kotlin sin migración de DB. Sin @ColumnInfo, el nombre de la columna sería 'numeroMatricula' y los usuarios existentes perderían sus datos.",
-        "distractorReasons": [
-            "@ColumnInfo no tiene ninguna función criptográfica; es una anotación de mapeo de nombres. Para encriptación de BD se usa SQLCipher o la librería EncryptedRoom de Jetpack.",
-            null,
-            "@ColumnInfo no es obligatorio para columnas de tipo String; Room puede inferir el nombre de la columna a partir del nombre del campo en la clase. @ColumnInfo es opcional pero recomendado como buena práctica.",
-            "@ColumnInfo no activa compresión de datos; SQLite gestiona su propio formato de almacenamiento. Room no tiene un mecanismo de compresión automática por columna."
-        ]
-    },
-    {
-        "question": "En un DAO de Room, ¿cuándo se usa el modificador 'suspend' y cuándo se retorna un 'Flow<T>', y cuál es la REGLA CRÍTICA que el instructor establece sobre combinarlos?",
-        "options": [
-            "Se usa suspend para consultas de lectura y Flow<T> para operaciones de escritura; la regla es que las funciones de escritura siempre deben retornar Flow para permitir observar el resultado de la inserción en tiempo real.",
-            "suspend se usa para operaciones puntuales one-shot (insertar, eliminar, actualizar - que se ejecutan una vez y retornan un resultado); Flow<T> para consultas observables que emiten actualizaciones automáticas cuando la BD cambia. REGLA CRÍTICA: Las funciones DAO que retornan Flow NO deben anotarse con suspend.",
-            "Tanto suspend como Flow<T> son intercambiables en los DAOs de Room; la decisión es de preferencia del desarrollador según si prefiere el estilo de programación reactiva o el imperativo para cada operación de la base de datos.",
-            "suspend se usa para operaciones en el Dispatcher.Main y Flow<T> para operaciones en el Dispatcher.IO; Room selecciona automáticamente el Dispatcher correcto según el tipo de retorno de cada función del DAO."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor es explícito: 'suspend para operaciones puntuales (one-shot) como insertar o eliminar. Flow para consultas observables que emiten actualizaciones a la UI cuando la DB cambia.' Y la regla crítica: 'Las funciones del DAO que retornan Flow NO deben anotarse con suspend.' Esto es porque Flow ya es asíncrono por naturaleza y la combinación suspend + Flow genera un error de compilación o comportamiento inesperado.",
-        "distractorReasons": [
-            "Las funciones de lectura de Room usan tanto suspend (para one-shots) como Flow (para observables). Las operaciones de escritura (@Insert, @Update, @Delete) usan suspend, no Flow. La distinción no es lectura vs escritura.",
-            null,
-            "No son intercambiables; tienen semánticas completamente diferentes. suspend retorna un valor único cuando completa. Flow retorna un flujo continuo de valores a medida que la BD cambia. Usarlos indistintamente produciría comportamiento incorrecto.",
-            "El Dispatcher no determina si usar suspend o Flow; ambos tipos de funciones DAO se ejecutan fuera del Hilo Principal. La distinción es sobre si la operación es puntual o continua, no sobre el hilo de ejecución."
-        ]
-    },
-    {
-        "question": "¿Cuál es el propósito de la anotación @Transaction en un DAO de Room y en qué escenario es imprescindible usarla?",
-        "options": [
-            "@Transaction es el nombre alternativo de @Database en Room; ambas anotaciones crean el punto de entrada principal a la base de datos y son intercambiables según la versión de Jetpack utilizada.",
-            "@Transaction garantiza que un conjunto de operaciones de base de datos se ejecute atómicamente (principio ACID), siendo imprescindible para operaciones masivas donde múltiples inserciones/actualizaciones deben completarse todas o ninguna para mantener la integridad de los datos.",
-            "@Transaction activa el modo de depuración de Room que registra cada consulta SQL ejecutada en Logcat con su tiempo de ejecución, siendo útil durante el desarrollo pero que debe desactivarse en builds de producción.",
-            "@Transaction es obligatoria en todas las funciones DAO que retornan Flow<T>, ya que Room requiere una transacción activa para emitir actualizaciones reactivas al árbol de composición de Jetpack Compose."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor define @Transaction para 'garantizar ACID (Atomicity, Consistency, Isolation, Durability) para operaciones masivas'. Si necesitas insertar una tarea y luego actualizar un contador de forma que ambas operaciones sean indivisibles (si falla la segunda, se revierte la primera), @Transaction garantiza esto. Sin @Transaction, las operaciones individuales son atómicas pero no el conjunto.",
-        "distractorReasons": [
-            "@Transaction y @Database son anotaciones completamente diferentes: @Database crea la clase de la base de datos principal, @Transaction anotea funciones del DAO que deben ejecutarse como una sola transacción atómica.",
-            null,
-            "Room no tiene un modo de depuración activable con @Transaction; para depurar consultas SQL de Room se usa el Database Inspector de Android Studio o se activa el logging mediante la configuración del RoomDatabase.Builder.",
-            "@Transaction no es obligatoria para Flow<T>; las funciones que retornan Flow en Room ya son reactivas por naturaleza. @Transaction se usa cuando múltiples operaciones deben ejecutarse atómicamente, independientemente del tipo de retorno."
-        ]
-    },
-    {
-        "question": "¿Por qué la instancia de AppDatabase en Room debe implementar el patrón Singleton, y qué consecuencia tendría crear múltiples instancias de la base de datos en una misma aplicación?",
-        "options": [
-            "El patrón Singleton en AppDatabase es obligatorio por las directrices de Google Play, que rechaza automáticamente APKs con múltiples instancias de bases de datos Room en el proceso de revisión de la tienda.",
-            "Crear múltiples instancias de AppDatabase generaría múltiples conexiones independientes al mismo archivo SQLite en disco, pudiendo causar conflictos de escritura simultánea, corrupción de datos y comportamiento impredecible. El Singleton garantiza una única conexión coordinada.",
-            "El patrón Singleton en Room está implementado directamente en la clase Room.databaseBuilder() que lanza una excepción IllegalStateException si se intenta instanciar AppDatabase más de una vez en el mismo proceso de Android.",
-            "El patrón Singleton en AppDatabase es necesario porque Room usa el patrón Flyweight internamente para reutilizar instancias de Cursor entre consultas, y múltiples instancias romperían el pool de Cursors compartido."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor señala que @Volatile + synchronized previenen 'que dos hilos paralelos creen instancias independientes y concurrentes de la base de datos'. Múltiples instancias de AppDatabase crearían múltiples conexiones al mismo archivo SQLite, pudiendo causar race conditions en escrituras simultáneas, corrupción del archivo de base de datos y resultados inconsistentes en consultas concurrentes.",
-        "distractorReasons": [
-            "Google Play no tiene un mecanismo de revisión que detecte múltiples instancias de Room; la restricción es técnica (integridad de datos), no una política de la tienda de aplicaciones.",
-            null,
-            "Room.databaseBuilder() no lanza IllegalStateException automáticamente ante múltiples llamadas; es responsabilidad del desarrollador implementar el patrón Singleton correctamente con @Volatile y synchronized.",
-            "Room no usa el patrón Flyweight para Cursors; SQLite gestiona sus propios cursores internamente. El Singleton de AppDatabase es por coordinación de acceso concurrente a la conexión de base de datos, no por reutilización de Cursors."
-        ]
-    },
-    {
-        "question": "¿Cuál es el rol técnico de la anotación @Volatile en la implementación del patrón Singleton de AppDatabase, y qué problema específico resuelve en un entorno multi-hilo?",
-        "options": [
-            "@Volatile indica que la variable puede ser modificada por el Garbage Collector de ART en cualquier momento, impidiendo que el compilador K2 aplique optimizaciones que podrían cachear su valor en un registro.",
-            "@Volatile garantiza que el valor actualizado de la variable INSTANCE sea inmediatamente visible para todos los hilos del proceso, evitando que un hilo lea un valor desactualizado de su caché de CPU local mientras otro hilo ya actualizó la variable en memoria principal.",
-            "@Volatile transforma la variable INSTANCE en un campo atómico que solo puede ser modificado por una operación de escritura a la vez, implementando por sí sola la exclusión mutua sin necesidad del bloque synchronized.",
-            "@Volatile es equivalente al modificador 'const val' de Kotlin pero para variables de clase; garantiza que INSTANCE sea una referencia constante que no puede reasignarse una vez que el Singleton ha sido inicializado."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor explica: '@Volatile para visibilidad entre hilos: Garantiza que el valor actualizado sea visible inmediatamente para todos los hilos.' Sin @Volatile, cada hilo puede tener una copia del valor en caché de su CPU. Si el hilo A crea la instancia y escribe en memoria, el hilo B podría leer un valor desactualizado (null) de su caché y crear una segunda instancia, violando el Singleton.",
-        "distractorReasons": [
-            "@Volatile no tiene relación con el Garbage Collector; le indica a la JVM que no optimice el acceso a esa variable usando cachés de registros de CPU. El GC no modifica referencias de forma asíncrona.",
-            null,
-            "@Volatile garantiza VISIBILIDAD entre hilos pero NO ATOMICIDAD de operaciones compuestas. Para exclusión mutua real (prevenir que dos hilos entren simultáneamente al bloque de inicialización) se necesita synchronized adicionalmente.",
-            "@Volatile no es equivalente a 'const val'; const val es una constante de compilación inmutable. @Volatile es una anotación de concurrencia que no impide la reasignación de la variable, solo garantiza la visibilidad del cambio."
-        ]
-    },
-    {
-        "question": "En el patrón Double-Checked Locking implementado en AppDatabase, ¿cuál es la secuencia exacta de verificaciones y por qué ambas comprobaciones de nulidad son necesarias?",
-        "options": [
-            "Solo se realiza una comprobación de nulidad dentro del bloque synchronized; la verificación doble es un mito de la programación concurrente que ART resuelve automáticamente con su modelo de memoria.",
-            "La primera verificación (rápida, sin lock) evita el costo de synchronized cuando la instancia ya existe. La segunda verificación (dentro de synchronized) garantiza que si dos hilos pasan la primera verificación simultáneamente, solo el primero en adquirir el lock crea la instancia, siendo la segunda necesaria para evitar que el que espera cree otra instancia al entrar.",
-            "Ambas verificaciones son idénticas y redundantes; el instructor incluye dos comprobaciones solo por razones pedagógicas para hacer el código más legible, pero en producción basta con una sola verificación dentro del bloque synchronized.",
-            "La primera comprobación verifica si la instancia existe en RAM y la segunda verifica si existe en disco (DataStore), garantizando consistencia entre el Singleton en memoria y la persistencia en almacenamiento secundario."
-        ],
-        "correctIndex": 1,
-        "feedback": "El Double-Checked Locking necesita dos checks: (1) if (INSTANCE == null) FUERA de synchronized: si la instancia ya existe, se evita el costoso synchronized lock. (2) if (INSTANCE == null) DENTRO de synchronized: si dos hilos superan el primer check simultáneamente, solo uno obtendrá el lock. El segundo que entra al synchronized verificará que ya se creó y no creará otra. Sin el segundo check, ambos hilos podrían crear instancias.",
-        "distractorReasons": [
-            "El Double-Checked Locking es un patrón de concurrencia reconocido y necesario; ART no resuelve automáticamente la carrera de condiciones entre hilos durante la inicialización de Singletons.",
-            null,
-            "Las dos verificaciones no son redundantes; tienen propósitos distintos y críticos. Sin la primera, se pagaría el costo de synchronized en cada acceso (ineficiente). Sin la segunda, se podrían crear múltiples instancias (incorrecto). Ambas son esenciales.",
-            "El Singleton de AppDatabase no tiene relación con DataStore; @Volatile y synchronized garantizan consistencia entre hilos en memoria RAM. DataStore es un mecanismo de persistencia de preferencias en disco, completamente independiente."
-        ]
-    },
-    {
-        "question": "¿Cuál es el rol del patrón Repository en la arquitectura Android moderna y qué tres responsabilidades clave define el instructor para este componente?",
-        "options": [
-            "El Repository es el equivalente al ViewModel en la arquitectura iOS (SwiftUI), actuando como mediador entre las vistas SwiftUI y los modelos de datos de Core Data en el ecosistema de Apple.",
-            "El Repository es una clase que implementa directamente la interfaz @Dao de Room, agregando validaciones de negocio adicionales a las consultas SQL antes de retornar los resultados al ViewModel.",
-            "El Repository aísla la lógica de negocio de los detalles físicos de infraestructura, unifica el acceso a fuentes locales (Room) y remotas (Retrofit) de forma transparente, y actúa como SSOT (Single Source of Truth / árbitro centralizado de la verdad única).",
-            "El Repository es el componente que conecta directamente el Dispatcher.IO con el NavController, garantizando que las operaciones asíncronas de datos no interfieran con las transiciones de navegación entre pantallas."
+            "SQLite valida en tiempo de compilación; Room valida en tiempo de ejecución.",
+            "SQLite usa reflexión dinámica para las consultas; Room usa generación de código inline.",
+            "Room valida las consultas en tiempo de compilación; SQLite directo solo falla en tiempo de ejecución.",
+            "SQLite solo funciona en dispositivos Android; Room es compatible con iOS a través de KMP."
         ],
         "correctIndex": 2,
-        "feedback": "El instructor define el Repository con tres roles: (1) Abstracción: aísla la lógica de negocio de los detalles de infraestructura (el ViewModel no sabe si los datos vienen de Room o Retrofit). (2) Unificación: gestiona transparentemente el acceso local y remoto. (3) SSOT: actúa como árbitro centralizado garantizando que haya una única fuente de verdad para los datos, evitando inconsistencias.",
+        "feedback": "El instructor presenta la diferencia crítica: con SQLite directo, una consulta errónea solo produce un crash en producción (runtime). Con Room, las consultas SQL erróneas impiden la construcción del ejecutable: falla en compilación. Esta es la ventaja técnica más importante de Room.",
         "distractorReasons": [
-            "El Repository es un patrón de Android/arquitectura general, no el equivalente al ViewModel de iOS. Core Data es el ORM de iOS (equivalente a Room), completamente independiente del patrón Repository de Android.",
-            "El Repository no implementa directamente @Dao; los DAOs son interfaces de Room que el compilador implementa automáticamente. El Repository USA los DAOs como parte de su implementación, pero no es un DAO.",
+            "Es exactamente al revés; SQLite falla en runtime, Room falla en tiempo de compilación.",
+            "Room usa generación de código (annotation processing/KSP), no reflexión dinámica. Gson sí usa reflexión, no Room.",
             null,
-            "El Repository no tiene ninguna relación con el NavController ni con los Dispatchers directamente; es un patrón de acceso a datos que abstrae las fuentes de datos, no un coordinador de navegación o hilos."
+            "SQLite y Room funcionan en Android; KMP es un concepto de Kotlin Multiplatform independiente, no una característica de Room vs SQLite."
         ]
     },
     {
-        "question": "La analogía del 'comensal del restaurante' que usa el instructor para explicar el patrón Repository dice: 'El comensal no necesita ingresar a la cocina ni saber si el pescado se extrajo de la nevera local o del mercado fresco externo.' ¿Qué elemento de la arquitectura representa cada parte?",
+        "question": "¿Qué hace la anotación `@Entity` en Room?",
         "options": [
-            "El comensal representa el NavController, la cocina representa el ViewModel, la nevera local representa Room, y el mercado externo representa el NavHost que carga los Composables desde el grafo de navegación.",
-            "El comensal representa el ViewModel (o la UI), la cocina representa el Repository, la nevera local representa Room (persistencia local), y el mercado fresco externo representa Retrofit/API remota. El ViewModel simplemente pide datos sin saber de dónde vienen.",
-            "El comensal representa el Domain Layer (Use Cases), la cocina representa la Presentation Layer (ViewModel), la nevera local representa el Dispatcher.IO, y el mercado externo representa el Dispatcher.Default para cálculos complejos.",
-            "El comensal representa el usuario final de la app, la cocina representa el Hilo Principal (UI Thread), la nevera local representa el Frame Budget de 16.67ms, y el mercado externo representa el ANR que ocurre cuando la cocina tarda más de 5 segundos."
+            "Marca una clase como Use Case del Domain Layer en Clean Architecture.",
+            "Define la estructura lógica de una tabla: mapea una clase de datos a registros físicos en SQLite.",
+            "Registra una clase Kotlin como destino de ruta en el NavGraph de Compose Navigation.",
+            "Habilita la serialización JSON automática de la clase para Retrofit."
         ],
         "correctIndex": 1,
-        "feedback": "El instructor usa esta analogía para ilustrar la transparencia del Repository: el ViewModel (comensal) solo pide datos al Repository (cocina). El Repository decide internamente: si los datos están frescos en Room (nevera local), los sirve inmediatamente. Si necesita actualizar, va al API remoto (mercado externo). El ViewModel nunca conoce esta decisión, solo recibe los datos listos para consumir.",
+        "feedback": "@Entity convierte una clase Kotlin en la definición de una tabla de la base de datos. Room mapea cada propiedad de la clase a una columna de SQLite. Es el primer componente del trío fundamental de Room: @Entity, @Dao, @Database.",
         "distractorReasons": [
-            "El NavController gestiona la navegación entre pantallas, no el acceso a datos. Esta opción mezcla componentes de navegación con el patrón de acceso a datos, perdiendo el significado de la analogía.",
+            "@Entity en Room es para tablas de base de datos; los Use Cases son clases del dominio sin anotaciones de Room.",
             null,
-            "Esta interpretación mezcla la analogía del restaurante con los conceptos de capas de Clean Architecture y Dispatchers, que son conceptos diferentes. La analogía específica del instructor es sobre el patrón Repository y las fuentes de datos.",
-            "Esta interpretación usa la analogía del restaurante para describir el Frame Budget y el ANR, que son conceptos de concurrencia completamente diferentes al patrón Repository. El instructor usa analogías distintas para cada concepto."
+            "@Serializable es la anotación para rutas de navegación tipada; @Entity es exclusivo de Room.",
+            "La serialización JSON es responsabilidad de Gson, Moshi o Kotlinx; @Entity solo define la estructura de la tabla."
         ]
     },
     {
-        "question": "Al comparar Room (Android), Core Data (iOS) y SwiftData (iOS), ¿cuál es la limitación más crítica de SwiftData que menciona el instructor y qué la diferencia de Room en términos de madurez?",
+        "question": "¿Qué hace la anotación `@ColumnInfo` en Room y por qué es una buena práctica?",
         "options": [
-            "SwiftData no soporta el lenguaje Swift, estando disponible únicamente para Objective-C, mientras Room soporta tanto Kotlin como Java mediante la interoperabilidad del compilador K2.",
-            "SwiftData fue introducido en 2023 (iOS 17+) y aún presenta limitaciones de rendimiento en cargas masivas de datos y carencias para compartir información, siendo considerado inmaduro. Room, en contraste, es estable y consolidado desde 2017 con integración fluida con Flow.",
-            "SwiftData requiere que todos los modelos de datos sean conformes al protocolo NSCoding de Objective-C, generando incompatibilidades con las estructuras de datos modernas de Swift 5.9 y superiores.",
-            "SwiftData tiene un límite máximo de 10,000 registros por tabla, siendo insuficiente para aplicaciones empresariales, mientras Room escala sin limitaciones hasta los límites del sistema de archivos del dispositivo."
+            "Desacopla el nombre del campo Kotlin del nombre físico de la columna en SQLite.",
+            "Habilita la compresión automática del valor almacenado para reducir el tamaño de la BD.",
+            "Define el índice de búsqueda de la columna para acelerar las consultas SELECT.",
+            "Marca la columna como clave foránea que referencia otra tabla de la base de datos."
+        ],
+        "correctIndex": 0,
+        "feedback": "@ColumnInfo(name = \"num_mat\") permite que el nombre de la propiedad Kotlin (ej: `matricula`) sea diferente al nombre físico de la columna en SQLite (ej: `num_mat`). Esto evita que refactorizaciones del código Kotlin rompan la base de datos en producción.",
+        "distractorReasons": [
+            null,
+            "Room no hace compresión automática de valores; @ColumnInfo no tiene esa capacidad.",
+            "Los índices de búsqueda se definen con el parámetro `indices` en la anotación @Entity, no con @ColumnInfo.",
+            "Las claves foráneas se definen con `foreignKeys` dentro de @Entity; @ColumnInfo solo maneja el nombre y propiedades de la columna."
+        ]
+    },
+    {
+        "question": "¿Qué rol tiene `@PrimaryKey` en una entidad de Room?",
+        "options": [
+            "Habilita la sincronización automática de esa propiedad con el servidor REST mediante Retrofit.",
+            "Define cuál propiedad de la clase identifica de forma única cada registro en la tabla de Room.",
+            "Marca la propiedad que se usa como clave de cifrado para las columnas sensibles de la tabla.",
+            "Genera automáticamente el índice de búsqueda principal para las consultas de Dispatchers.IO."
         ],
         "correctIndex": 1,
-        "feedback": "El instructor compara: Room='Altamente estable y consolidado desde 2017, integración asíncrona fluida con Flow'. SwiftData='Introducido en 2023 (iOS 17+), enfoque code-first sin boilerplate, pero presenta limitaciones de rendimiento en cargas masivas de datos y carencias para compartir información.' La madurez es la diferencia clave: Room tiene 7+ años de battle-testing mientras SwiftData es relativamente nuevo.",
+        "feedback": "@PrimaryKey marca la propiedad que identifica de forma única cada fila de la tabla. Sin esta anotación, Room no puede compilar la entidad. Es el equivalente directo de la PRIMARY KEY en SQL.",
         "distractorReasons": [
-            "SwiftData es exclusivo de Swift moderno (introducido con Swift 5.9 en iOS 17); no tiene relación con Objective-C ni con Room/Kotlin. Esta afirmación es técnicamente incorrecta.",
+            "La sincronización con REST la gestiona Retrofit de forma independiente; @PrimaryKey no tiene ninguna interacción con la red.",
             null,
-            "SwiftData no requiere conformidad con NSCoding; eso es un requerimiento de Core Data (el ORM anterior de iOS). SwiftData usa el macro @Model y es completamente moderno, diseñado para Swift.",
-            "SwiftData no tiene un límite de 10,000 registros; sus limitaciones son de rendimiento y funcionalidad en casos de uso complejos, no un límite numérico fijo. Esta afirmación no proviene del material del instructor."
+            "El cifrado de columnas no es una función de @PrimaryKey; para cifrado se requiere SQLCipher u otras bibliotecas.",
+            "Los índices se definen por separado; @PrimaryKey crea una restricción de unicidad, no necesariamente el índice de búsqueda principal."
         ]
     },
     {
-        "question": "¿Cuál es la diferencia técnica entre Core Data (iOS, desde 2005) y Room (Android, desde 2017) en términos de modelo de datos y experiencia de desarrollo?",
+        "question": "¿Cuándo se usa `suspend` en un DAO de Room y cuándo se usa `Flow`?",
         "options": [
-            "Core Data usa SQL puro para definir sus esquemas en archivos .xcdatamodeld, siendo equivalente a SQLite nativo en términos de verbosidad, mientras Room usa anotaciones Kotlin para un enfoque completamente declarativo.",
-            "Core Data es un motor de grafos de objetos altamente configurable con una elevada curva de aprendizaje y código repetitivo, siendo battle-tested desde 2005. Room es SQL-céntrico, más simple y seguro vía DAOs y Entidades, con integración nativa con Flow para reactividad.",
-            "Core Data es más eficiente que Room para apps con más de 1 millón de registros, ya que su motor de grafos de objetos usa almacenamiento en memoria caché distribuida que Room no puede igualar con su arquitectura SQL.",
-            "Core Data y Room son arquitectónicamente idénticos; la única diferencia es el lenguaje de programación (Swift vs Kotlin) y el sistema operativo, siendo completamente intercambiables en términos de API y patrones de uso."
+            "suspend para insertar datos; Flow para consultas que necesitan emitir actualizaciones automáticas cuando la BD cambia.",
+            "Flow para operaciones en Dispatchers.Main; suspend para operaciones en Dispatchers.IO.",
+            "Ambos son equivalentes; se elige según la preferencia del desarrollador sin impacto técnico.",
+            "suspend para consultas observables de largo plazo; Flow para inserciones y eliminaciones puntuales."
         ],
-        "correctIndex": 1,
-        "feedback": "El instructor compara explícitamente: Core Data='Battle-tested desde 2005, motor de grafos de objetos altamente configurable, elevada curva de aprendizaje y código repetitivo.' Room='Altamente estable desde 2017, simple y seguro vía DAOs y Entidades, integración asíncrona fluida con Flow.' La diferencia clave: Core Data abstrae relaciones como grafos de objetos (complejo), Room abstrae SQL (más directo para desarrolladores con experiencia en BD relacionales).",
+        "correctIndex": 0,
+        "feedback": "El instructor es explícito: `suspend` para operaciones puntuales de un solo disparo (insertar, eliminar, actualizar). `Flow` para consultas observables que emiten automáticamente actualizaciones a la UI cuando los datos cambian. Las funciones Flow NO deben ser suspend.",
         "distractorReasons": [
-            "Core Data no usa SQL puro; es un framework de gestión de grafos de objetos que puede usar SQLite como backend pero abstrae completamente el SQL. Los esquemas se definen visualmente en Xcode o mediante código Swift.",
             null,
-            "No existe una comparativa validada que establezca que Core Data supera a Room para 1 millón de registros; el material del instructor no hace esta afirmación. Las limitaciones de rendimiento mencionadas son de SwiftData, no de Core Data.",
-            "Core Data y Room no son arquitectónicamente idénticos; Core Data es un framework de mapeo objeto-grafo con contextos gestionados y merging policies, mientras Room es un ORM SQL con DAOs directos. Sus paradigmas de uso son fundamentalmente diferentes."
+            "La elección de suspend vs Flow no depende de Dispatchers; depende de si la operación es puntual o un stream continuo.",
+            "No son equivalentes; tienen propósitos técnicos diferentes y mezclarlos causa errores de compilación en Room.",
+            "Es exactamente al revés; suspend es para operaciones puntuales y Flow para streams observables continuos."
         ]
     },
     {
-        "question": "¿Cuáles son los índices estructurados en Room y cuándo es apropiado crearlos según las buenas prácticas del instructor?",
+        "question": "¿Por qué las funciones del DAO que retornan `Flow` NO deben anotarse con `suspend`?",
         "options": [
-            "Los índices estructurados son las claves primarias (@PrimaryKey) que Room crea automáticamente para cada Entity; sin ellas SQLite no puede distinguir entre filas idénticas ni realizar búsquedas eficientes.",
-            "Los índices estructurados en Room (definidos en el parámetro 'indices' de @Entity) aceleran las búsquedas recurrentes en columnas consultadas frecuentemente, con un costo logarítmico en lugar de lineal. Son apropiados para columnas usadas en cláusulas WHERE frecuentes, pero tienen un costo en espacio y velocidad de escritura.",
-            "Los índices estructurados en Room son una característica exclusiva de la versión Room 2.6+ que requiere el compilador KSP (Kotlin Symbol Processing); en versiones anteriores con KAPT no están disponibles.",
-            "Los índices estructurados en Room cifran automáticamente las columnas sensibles mediante AES-256 utilizando el Android Keystore, siendo necesarios para cumplir con las regulaciones de protección de datos GDPR en la Unión Europea."
+            "Porque Room no soporta el modificador suspend en métodos que usan la anotación @Query.",
+            "Porque así lo requiere la anotación @Database para registrar correctamente los observadores de cambios.",
+            "Porque suspend cancelaría automáticamente la colección del Flow al primer cambio de la base de datos.",
+            "Porque Flow ya es un tipo reactivo asíncrono; añadir suspend crearía una incompatibilidad de tipos en la compilación."
         ],
-        "correctIndex": 1,
-        "feedback": "El instructor menciona: 'Índices estructurados: aceleran las búsquedas recurrentes a un costo logarítmico.' Un índice en Room (como @Entity(indices = [Index(value = ['email'])])) hace que SQLite mantenga una estructura de árbol que permite búsquedas O(log n) en lugar de O(n) en esa columna. Son útiles en columnas con búsquedas frecuentes (como email, nombre, fecha), pero cada índice adicional ralentiza las escrituras y ocupa más espacio.",
+        "correctIndex": 3,
+        "feedback": "El instructor lo destaca como regla crítica: Flow es ya un tipo asíncrono que emite valores en el tiempo. Combinarlo con suspend es semánticamente contradictorio: suspend es para 'esperar una vez'; Flow es para 'emitir muchas veces'. Room genera un error de compilación si se combinan.",
         "distractorReasons": [
-            "Las claves primarias (@PrimaryKey) son diferentes de los índices; aunque SQLite crea automáticamente un índice para la clave primaria, los 'índices estructurados' del instructor se refieren a índices adicionales en otras columnas frecuentemente consultadas.",
-            null,
-            "Los índices en Room están disponibles desde versiones tempranas del ORM y no son exclusivos de Room 2.6+ ni requieren KSP específicamente. KSP es simplemente más eficiente que KAPT para el procesamiento de anotaciones.",
-            "Los índices de Room no tienen función criptográfica; son estructuras de datos de búsqueda eficiente (B-trees). La encriptación de bases de datos se implementa con SQLCipher o mediante las librerías de seguridad de Jetpack, no con índices."
+            "Room sí soporta suspend en @Query; solo es incorrecto combinarlo con Flow específicamente.",
+            "@Database registra los componentes de Room; no tiene restricciones sobre la firma de los métodos del DAO.",
+            "suspend no cancela el Flow; la contradicción es semántica y de tipos, no de comportamiento en tiempo de ejecución.",
+            null
         ]
     },
     {
-        "question": "Cuando se define un DAO que tiene tanto una función suspend para insertar como una función que retorna Flow para observar, ¿qué error común debe evitarse según la regla crítica del instructor?",
+        "question": "¿Qué garantiza la anotación `@Transaction` en un DAO de Room?",
         "options": [
-            "No se pueden combinar funciones suspend y Flow en el mismo DAO; Room requiere que cada DAO tenga exclusivamente un tipo de función (solo suspend o solo Flow) para evitar conflictos en el generador de código.",
-            "El error común es anotar con 'suspend' una función que retorna Flow<T>: suspend fun getAllTasks(): Flow<List<Task>> es incorrecto porque Flow es asíncrono por naturaleza y no necesita el modificador suspend, siendo la combinación innecesaria y potencialmente causante de comportamiento inesperado.",
-            "El error común es usar @Insert en lugar de @Query para operaciones de inserción cuando el DAO ya contiene funciones que retornan Flow, ya que Room no puede procesar ambas anotaciones en el mismo contexto de compilación.",
-            "El error común es retornar Flow<List<Task>> en lugar de StateFlow<List<Task>>; Room solo emite actualizaciones correctamente a StateFlow, que es el tipo de flujo que el ViewModel puede observar mediante collectAsState()."
-        ],
-        "correctIndex": 1,
-        "feedback": "El instructor es categórico: 'Las funciones del DAO que retornan Flow no deben anotarse con suspend.' La razón: Flow<T> ya es una abstracción asíncrona que el colector maneja cooperativamente. Añadir suspend es redundante e incorrecto: una función suspend devuelve un valor inmediato (como List<Task>), pero Flow es un stream continuo. La combinación suspend + Flow crea semántica contradictoria.",
-        "distractorReasons": [
-            "Se pueden combinar perfectamente funciones suspend y Flow en el mismo DAO; es un patrón común tener suspend fun insert(task: Task) junto a fun getAllTasks(): Flow<List<Task>>. La restricción es no combinarlos EN LA MISMA FUNCIÓN.",
-            null,
-            "@Insert y @Query pueden coexistir perfectamente en el mismo DAO; Room procesa cada anotación de forma independiente. No existe ninguna incompatibilidad entre @Insert y funciones que retornan Flow en el mismo DAO.",
-            "Room emite actualizaciones a Flow<T> directamente; StateFlow es una implementación específica de Flow que el ViewModel puede usar, pero no es el tipo que Room retorna. El ViewModel convierte el Flow de Room en StateFlow mediante stateIn() o similar."
-        ]
-    },
-    {
-        "question": "En el contexto de la estrategia Offline-First, ¿cuál es el flujo correcto de acceso a datos cuando el usuario abre la app sin conexión a internet?",
-        "options": [
-            "La app muestra una pantalla de error indicando que no hay conexión y bloquea la interfaz hasta que el usuario active los datos móviles o el Wi-Fi para poder cargar los datos desde el servidor remoto.",
-            "La app intenta la conexión con Retrofit durante 30 segundos; si no hay respuesta, el sistema operativo Android redirige automáticamente la solicitud a la caché HTTP de OkHttp que almacena las últimas respuestas.",
-            "El Repository sirve los datos directamente desde Room (la fuente local siempre disponible), la UI muestra los últimos datos sincronizados, y cuando se restablece la conexión el Repository llama a Retrofit para sincronizar en segundo plano sin interrumpir la experiencia del usuario.",
-            "El ViewModel detecta la ausencia de red mediante ConnectivityManager y lanza un Intent hacia una Activity de modo offline que carga una versión simplificada y de solo lectura de la interfaz gráfica principal."
+            "Que el DAO genere automáticamente una copia de seguridad antes de la operación.",
+            "Que la consulta se ejecute en el hilo principal para mantener la consistencia del StateFlow.",
+            "Que las operaciones agrupadas sean ACID: atómicas, consistentes, aisladas y durables.",
+            "Que Room sincronice automáticamente los cambios locales con el servidor REST."
         ],
         "correctIndex": 2,
-        "feedback": "En Offline-First: (1) La UI solicita datos al ViewModel → Repository. (2) El Repository sirve inmediatamente desde Room (disponible siempre). (3) La UI muestra los datos locales al usuario. (4) El Repository verifica la conectividad en segundo plano. (5) Si hay red, Retrofit descarga datos frescos. (6) Room se actualiza. (7) El Flow emite los nuevos datos. (8) La UI se actualiza reactivamente. Sin interrupciones.",
+        "feedback": "@Transaction garantiza ACID en Room: la operación es Atómica (todo o nada), Consistente (los datos siempre cumplen las reglas), Aislada (otras operaciones no interfieren) y Durable (los cambios persisten al disco). Es fundamental para operaciones complejas de múltiples tablas.",
         "distractorReasons": [
-            "Bloquear la UI por falta de conexión es exactamente lo opuesto de la estrategia Offline-First; la app debe funcionar fluidamente con los datos locales cuando no hay red, sin mostrar pantallas de error bloqueantes.",
-            "OkHttp tiene una caché HTTP, pero no es el mecanismo principal de Offline-First; Room proporciona persistencia estructurada y más robusta que la caché HTTP para los datos de la aplicación.",
+            "Las copias de seguridad automáticas no son una función de @Transaction; eso requiere mecanismos externos de backup.",
+            "@Transaction ejecuta en Dispatchers.IO o el scope adecuado; no fuerza la ejecución en el hilo principal.",
             null,
-            "ConnectivityManager y el modo offline con una Activity separada son implementaciones innecesariamente complejas; Offline-First es arquitecturalmente más simple: Room siempre tiene datos, Retrofit los actualiza cuando puede. No se necesita una Activity especial."
+            "La sincronización con REST es responsabilidad del Repository y Retrofit; @Transaction solo garantiza consistencia local."
         ]
     },
     {
-        "question": "¿Cuál es la diferencia entre el tiempo de validación de SQLite nativo y Room ORM, y qué impacto tiene en el ciclo de desarrollo de una app Android?",
+        "question": "¿Qué significa que @Database sea el 'Punto central de conexión' en la arquitectura de Room?",
         "options": [
-            "SQLite nativo valida en tiempo de compilación con el compilador de SQL integrado en Android Studio, mientras Room valida en tiempo de ejecución mediante un interceptor de consultas del Android Runtime.",
-            "SQLite nativo valida las consultas en tiempo de EJECUCIÓN (el error aparece cuando el usuario usa la app en producción), mientras Room valida en tiempo de COMPILACIÓN (el error aparece antes de generar el APK, durante el build). Esto transforma un crash en producción en un error de compilación durante el desarrollo.",
-            "No existe diferencia en el tiempo de validación entre SQLite nativo y Room; ambos validan en tiempo de ejecución, pero Room proporciona mensajes de error más descriptivos que facilitan la depuración en Logcat.",
-            "SQLite nativo valida en tiempo de INSTALACIÓN del APK en el dispositivo, mientras Room valida en tiempo de EJECUCIÓN la primera vez que se abre la base de datos, siendo ambos más tardíos que la validación en compilación de Kotlin."
+            "Que @Database es el ViewModel especializado que expone los datos a la UI de Compose.",
+            "Que actúa como el NavHost de los datos, distribuyendo las consultas al DAO correcto.",
+            "Que @Database gestiona directamente las conexiones HTTP a Retrofit para sincronizar los datos.",
+            "Que es la clase abstracta que coordina los DAOs y la base de datos subyacente de SQLite."
         ],
-        "correctIndex": 1,
-        "feedback": "Esta es la ventaja más valiosa de Room en el ciclo de desarrollo: 'Transformar un bug de runtime en un error de compilación.' Con SQLite nativo, una consulta mal escrita puede existir meses en el código sin detectarse hasta que un usuario específico ejecuta ese flujo en producción. Con Room, si @Query('SELECT * FROM tareaS') tiene error en el nombre de la tabla, el build falla inmediatamente y no se genera el APK.",
+        "correctIndex": 3,
+        "feedback": "@Database es la clase abstracta anotada que actúa como punto central de acceso a la BD: declara las entidades, la versión del esquema, y expone los DAOs. Es el componente que Room usa para crear la instancia real de SQLite.",
         "distractorReasons": [
-            "Android Studio no tiene un compilador de SQL integrado para SQLite nativo; solo Room usa el procesador de anotaciones (KSP/KAPT) para validar las consultas durante la compilación de Kotlin.",
-            null,
-            "Sí existe una diferencia fundamental en el tiempo de validación; es precisamente la ventaja más importante de Room sobre SQLite nativo, no solo una cuestión de calidad de mensajes de error.",
-            "SQLite nativo no valida en tiempo de instalación; los archivos SQL no se verifican al instalar el APK. La validación de SQLite nativo ocurre en tiempo de ejecución, no en instalación."
+            "@Database es una clase abstracta de acceso a datos, no un ViewModel; no tiene relación con la exposición de datos a la UI.",
+            "El NavHost es un concepto de navegación en Compose; @Database no tiene ninguna relación con el sistema de rutas.",
+            "@Database no gestiona conexiones HTTP; es exclusivamente para la base de datos local SQLite.",
+            null
         ]
     },
     {
-        "question": "Considerando que Room está construido sobre SQLite, ¿qué hace Room 'detrás de escena' cuando el desarrollador define una interfaz @Dao con métodos anotados?",
+        "question": "¿Por qué se implementa AppDatabase como Singleton con `@Volatile` y `synchronized`?",
         "options": [
-            "Room envía la interfaz @Dao a un servidor de Google en la nube que genera el código de implementación y lo descarga en el directorio del proyecto durante el primer build del módulo.",
-            "Room usa el procesador de anotaciones (KSP o KAPT) durante la compilación para generar automáticamente las clases de implementación del DAO con el código SQLite real (ContentValues, Cursors, execSQL), que el desarrollador hubiera tenido que escribir manualmente con SQLite nativo.",
-            "Room interpreta la interfaz @Dao en tiempo de ejecución usando reflexión de Java para generar dinámicamente las consultas SQL, similar a como Gson usa reflexión para serializar objetos JSON.",
-            "Room convierte la interfaz @Dao en una interfaz REST utilizando Retrofit internamente, transformando cada método del DAO en una llamada HTTP al servidor de base de datos remoto de Google Firebase."
+            "Para que el StateFlow del ViewModel se actualice automáticamente al escribir en la base de datos.",
+            "Para cumplir con la restricción de @Database que prohíbe múltiples anotaciones en el mismo archivo.",
+            "Para garantizar que todos los hilos vean siempre el mismo valor de INSTANCE y nunca se creen dos instancias simultáneas.",
+            "Para que Room pueda actualizar automáticamente el esquema de la base de datos en migraciones."
         ],
-        "correctIndex": 1,
-        "feedback": "Room usa procesamiento de anotaciones en TIEMPO DE COMPILACIÓN (no reflexión en runtime como Gson): el procesador KSP/KAPT lee las anotaciones @Query, @Insert, @Entity y genera automáticamente las clases de implementación del DAO con todo el código SQLite de bajo nivel (apertura de conexión, creación de ContentValues, gestión de Cursor, conversión de tipos). El desarrollador ve solo la interfaz limpia.",
+        "correctIndex": 2,
+        "feedback": "@Volatile garantiza que el valor de INSTANCE sea visible inmediatamente para todos los hilos. `synchronized` implementa exclusión mutua: solo un hilo puede inicializar la instancia a la vez. Juntos implementan Double-Checked Locking para evitar dos instancias concurrentes de la BD.",
         "distractorReasons": [
-            "Room no envía código a servidores externos; toda la generación de código ocurre localmente en la máquina del desarrollador durante el proceso de compilación con Gradle y el procesador de anotaciones.",
+            "El StateFlow se actualiza cuando un DAO inserta datos y Room notifica a los observadores; @Volatile y synchronized son para el Singleton.",
+            "No existe ninguna restricción de @Database sobre múltiples anotaciones en el mismo archivo.",
             null,
-            "Room NO usa reflexión en tiempo de ejecución; precisamente su ventaja sobre soluciones como Gson es que genera código en tiempo de compilación. Usar reflexión sería más lento y no permitiría la validación de consultas en compilación.",
-            "Room no convierte DAOs en llamadas REST ni usa Retrofit internamente; Room es exclusivamente para bases de datos SQLite locales en el dispositivo. Retrofit es para APIs remotas y son tecnologías completamente independientes."
+            "Las migraciones del esquema se configuran con Room.databaseBuilder().addMigrations(); no se relacionan con @Volatile ni synchronized."
         ]
     },
     {
-        "question": "¿Qué significa 'SSOT (Single Source of Truth)' en el contexto del patrón Repository y por qué es fundamental para la consistencia de datos en una app Offline-First?",
+        "question": "¿Qué hace `@Volatile` en el patrón Singleton de AppDatabase?",
         "options": [
-            "SSOT significa que el Repository solo puede tener una implementación concreta registrada en el contenedor de inyección de dependencias de Hilt, siendo imposible tener un MockRepository para pruebas.",
-            "SSOT significa que Room actúa como la única fuente autorizada de datos para la UI: aunque Retrofit trae datos del servidor, siempre pasan por Room antes de llegar a la UI. El Repository garantiza que la UI solo observe Room (via Flow), asegurando que local y remoto nunca contradigan la vista.",
-            "SSOT significa que solo puede existir una instancia del Repository en toda la aplicación (Singleton), siendo equivalente al patrón Singleton de AppDatabase aplicado al patrón de acceso a datos.",
-            "SSOT significa que el StateFlow del ViewModel es la única variable de estado permitida en toda la aplicación, siendo ilegal declarar variables locales en los Composables que representen estado derivado de los datos del servidor."
+            "Permite que múltiples corrutinas accedan simultáneamente a la variable sin esperar.",
+            "Garantiza que el valor actualizado de INSTANCE sea visible inmediatamente para todos los hilos del sistema.",
+            "Convierte la variable en un StateFlow reactivo observable por los Composables.",
+            "Habilita la compresión automática de los datos antes de almacenarlos en SQLite."
         ],
         "correctIndex": 1,
-        "feedback": "El instructor define el Repository como 'árbitro centralizado de la verdad única'. En Offline-First, cuando Retrofit trae datos actualizados, el Repository los guarda en Room. La UI NUNCA observa directamente Retrofit; siempre observa el Flow de Room. Así, la única fuente de verdad es Room: los datos remotos actualizan Room, y Room actualiza la UI reactivamente. Esto elimina inconsistencias entre datos locales y remotos.",
+        "feedback": "@Volatile garantiza la visibilidad entre hilos: cuando un hilo escribe en la variable INSTANCE, el valor actualizado es inmediatamente visible para todos los otros hilos sin usar caché de CPU. Sin @Volatile, otro hilo podría ver un valor desactualizado.",
         "distractorReasons": [
-            "SSOT no es una restricción de Hilt sobre el número de implementaciones; en testing se usa habitualmente un MockRepository (implementación alternativa de la interfaz del repositorio) inyectado por Hilt en lugar del repositorio real.",
+            "@Volatile no permite acceso simultáneo; para exclusión mutua se necesita synchronized. @Volatile solo garantiza visibilidad.",
             null,
-            "Aunque el Singleton de AppDatabase es importante, SSOT no se refiere al patrón Singleton del Repository en sí; se refiere al principio de que los datos tienen una única fuente autoritativa (Room), no múltiples fuentes que puedan contradecirse.",
-            "SSOT no prohíbe variables locales en Composables; remember, rememberSaveable y variables locales son perfectamente válidas para estado efímero de UI. SSOT se refiere a la arquitectura de datos, no a las variables de Composables."
+            "@Volatile es una anotación de concurrencia de Kotlin; no tiene relación con StateFlow ni con la observabilidad en Compose.",
+            "La compresión de datos no es función de @Volatile; es una anotación de visibilidad de memoria entre hilos."
         ]
     },
     {
-        "question": "En la implementación de un DAO de Room con soporte para múltiples tipos de retorno, ¿cuál de las siguientes combinaciones de métodos es CORRECTA según las mejores prácticas del instructor?",
+        "question": "¿Cuál es el rol del Repository en la arquitectura Offline-First?",
         "options": [
-            "@Insert suspend fun insertTask(task: Task): Long y @Query fun getAllTasksFlow(): StateFlow<List<Task>> y @Delete suspend fun deleteTask(task: Task)",
-            "@Insert suspend fun insertTask(task: Task) y @Query fun getAllTasks(): Flow<List<Task>> y @Transaction suspend fun replaceAllTasks(newTasks: List<Task>)",
-            "@Insert suspend fun insertTask(task: Task): Flow<Long> y @Query suspend fun getAllTasks(): List<Task> y @Delete fun deleteTask(task: Task): suspend Long",
-            "@Insert fun insertTask(task: Task) y @Query suspend fun getAllTasks(): Flow<List<Task>> y @Transaction fun replaceAllTasks(newTasks: List<Task>): StateFlow<Boolean>"
+            "Gestionar directamente el NavController para navegar entre pantallas de datos.",
+            "Renderizar el estado de carga mientras Room inicializa la base de datos en disco.",
+            "Compilar las consultas SQL de los DAOs y transformarlas en bytecode optimizado.",
+            "Actuar como Single Source of Truth (SSOT) unificando el acceso a Room (local) y Retrofit (remoto) de forma transparente."
         ],
-        "correctIndex": 1,
-        "feedback": "La combinación correcta sigue todas las reglas del instructor: (1) @Insert con suspend (operación puntual one-shot que retorna Unit). (2) @Query que retorna Flow (observable, sin suspend - regla crítica). (3) @Transaction con suspend para operaciones atómicas masivas. Esta combinación respeta: 'suspend para one-shots, Flow para observables, Flow sin suspend, @Transaction para ACID.'",
+        "correctIndex": 3,
+        "feedback": "El Repository es el árbitro centralizado: aísla la lógica de negocio de los detalles de infraestructura, unifica Room y Retrofit, y actúa como SSOT. El comensal (ViewModel) no sabe si el dato viene de la nevera local (Room) o del mercado (Retrofit).",
         "distractorReasons": [
-            "Room no puede retornar StateFlow directamente desde un DAO; Room emite Flow<T> (de kotlinx.coroutines). La conversión a StateFlow ocurre en el ViewModel con .stateIn(). Además, getAllTasksFlow no sigue la convención de nombres del patrón Flow.",
-            null,
-            "Una función @Insert no puede retornar Flow<Long>; @Insert retorna Unit, Long (ID del nuevo registro) o List<Long> para inserciones múltiples, todos como suspend. Flow es para consultas observables, no para operaciones de escritura.",
-            "Las funciones @Insert y @Delete deben ser suspend para ejecutarse en corrutinas; sin suspend, se ejecutarían en el hilo que las llame (Hilo Principal si se llama desde Composable). Además, Flow + suspend combinados en la misma función viola la regla crítica."
+            "El NavController gestiona la navegación; el Repository es exclusivamente un mediador de datos.",
+            "El estado de carga se modela con sealed classes en el ViewModel; el Repository no renderiza nada.",
+            "La compilación de SQL la hace Room en tiempo de compilación; el Repository coordina el acceso, no compila consultas.",
+            null
         ]
     },
     {
-        "question": "¿Qué problema específico resuelve Room cuando un desarrollador intenta cambiar el nombre de una tabla en una actualización de la app, y cómo lo gestiona correctamente?",
+        "question": "¿En qué se diferencia Room de Core Data de iOS?",
         "options": [
-            "Room renombra automáticamente las tablas en las bases de datos instaladas cuando detecta un cambio en el 'tableName' de la anotación @Entity, sin necesidad de intervención del desarrollador ni actualización de la versión de la DB.",
-            "Un cambio en el nombre de una tabla requiere un objeto Migration que ejecute el SQL necesario (ALTER TABLE o CREATE TABLE + migración de datos) y la actualización del número de versión en @Database. Sin Migration, Room destruye y recrea la base de datos, perdiendo todos los datos del usuario.",
-            "Room ignora los cambios de nombre de tabla en actualizaciones de app; SQLite mantiene el nombre de tabla original del primer build de producción, siendo imposible renombrar tablas sin reinstalar la aplicación completa.",
-            "Room resuelve automáticamente los cambios de nombre de tabla consultando el servidor de Google Play para obtener el esquema anterior de la versión instalada en el dispositivo del usuario y aplicando la transformación necesaria."
+            "Room usa grafos de objetos configurables; Core Data usa entidades simples como Room.",
+            "Core Data valida en tiempo de compilación; Room valida en tiempo de ejecución.",
+            "Room es SQL-céntrico, simple y seguro via DAOs y Entidades; Core Data es un motor de grafos de objetos potente pero con elevada curva de aprendizaje.",
+            "Room solo funciona con API 36+; Core Data es compatible con todas las versiones de iOS."
         ],
-        "correctIndex": 1,
-        "feedback": "Las migraciones de Room son el mecanismo para cambios de esquema entre versiones: cuando se cambia tableName en @Entity, se debe (1) incrementar la versión en @Database, (2) crear un objeto Migration(1, 2) con el SQL de migración, (3) registrarlo en databaseBuilder. Sin Migration (o con fallbackToDestructiveMigration()), Room borra y recrea toda la base de datos, perdiendo los datos del usuario en producción.",
+        "correctIndex": 2,
+        "feedback": "El instructor compara: Room (Android) es SQL-céntrico, estable desde 2017, simple con DAOs y Entidades, e integra Flow de forma fluida. Core Data (iOS) es un motor de grafos de objetos potente pero battle-tested con alta curva de aprendizaje y código repetitivo.",
         "distractorReasons": [
-            "Room no renombra tablas automáticamente; los cambios de esquema requieren migraciones explícitas. Si Room pudiera modificar tablas automáticamente, podría corromper datos de producción al interpretar incorrectamente los cambios.",
+            "Es al contrario: Core Data usa grafos de objetos configurables; Room usa entidades SQL simples.",
+            "Es al contrario: Room valida en compilación (ventaja principal); Core Data tiene su propio sistema de validación en runtime.",
             null,
-            "SQLite sí permite renombrar tablas (con ALTER TABLE en versiones recientes o recreando la tabla); Room gestiona estos cambios mediante el sistema de migraciones, no ignorándolos.",
-            "Room no consulta ningún servidor para obtener esquemas anteriores; las migraciones se definen en el código de la aplicación y se aplican localmente al abrir la base de datos con una versión mayor."
+            "Room está disponible desde API 14+; Core Data existe desde las primeras versiones de iOS. Los requisitos mínimos son incorrectos."
         ]
     },
     {
-        "question": "Considerando la tabla comparativa de Room vs SQLite nativo que presenta el instructor, ¿qué criterio diferencia la 'Integración con observadores' entre ambas tecnologías?",
+        "question": "¿Qué característica distingue a SwiftData frente a Core Data según el análisis del instructor?",
         "options": [
-            "SQLite nativo integra LiveData de forma directa mediante el ContentProvider de Android, mientras Room requiere el uso de RxJava 3 como intermediario para convertir los Cursores en flujos observables.",
-            "SQLite nativo requiere implementar observadores manuales (polling periódico, callbacks personalizados, ContentObserver) para detectar cambios en la BD. Room proporciona integración nativa con Flow y LiveData, emitiendo automáticamente actualizaciones cuando los datos cambian.",
-            "Ambos soportan Flow de forma nativa; la diferencia es que SQLite emite todos los registros en cada cambio mientras Room emite solo el registro modificado, optimizando el ancho de banda de datos entre la BD y la UI.",
-            "SQLite nativo integra WebSocket para notificaciones en tiempo real de cambios en la base de datos, mientras Room usa pull-based polling cada 100 milisegundos para verificar si hay nuevos datos disponibles."
+            "SwiftData es un enfoque moderno y declarativo (Code-First) sin boilerplate, introducido en iOS 17.",
+            "SwiftData tiene mayor rendimiento que Core Data en cargas masivas de datos.",
+            "SwiftData es compatible con Android a través de KMP, a diferencia de Core Data.",
+            "SwiftData valida las consultas en tiempo de compilación como Room; Core Data solo falla en runtime."
         ],
-        "correctIndex": 1,
-        "feedback": "El instructor compara: SQLite nativo = 'Observadores manuales', Room = 'Integración nativa con Flow/LiveData'. Con SQLite nativo, si quieres que la UI se actualice cuando cambian los datos, debes implementar polling, ContentObserver o callbacks personalizados. Con Room, el DAO puede retornar Flow<List<T>> y Room emite automáticamente una nueva lista cada vez que la tabla cambia, desencadenando la recomposición de Compose.",
+        "correctIndex": 0,
+        "feedback": "El instructor describe SwiftData como moderno y declarativo con enfoque Code-First sin boilerplate, introducido en iOS 17 (2023). Sin embargo, también señala sus limitaciones: aún inmaduro, con problemas de rendimiento en cargas masivas y carencias para compartir información.",
         "distractorReasons": [
-            "SQLite nativo no tiene integración directa con LiveData; ContentProvider es un componente de Android para compartir datos entre apps, no un mecanismo de observación reactiva. Room proporciona integración nativa con Flow sin necesitar RxJava.",
             null,
-            "SQLite nativo no emite datos de ningún tipo de forma reactiva; carece de mecanismo de observación integrado. Room emite la lista completa actualizada (no solo el registro modificado) a través de Flow cuando hay cambios.",
-            "SQLite nativo no tiene integración con WebSocket; eso sería una tecnología de comunicación remota sin ninguna relación con la base de datos local. Room tampoco usa polling; usa el mecanismo de invalidación de tablas de SQLite para detectar cambios."
+            "El instructor señala que SwiftData TIENE limitaciones de rendimiento en cargas masivas; es una debilidad, no una fortaleza.",
+            "SwiftData es exclusivo de iOS/macOS; no es compatible con Android. KMP tiene sus propios mecanismos de persistencia.",
+            "Room valida en compilación; SwiftData no tiene esa ventaja explicitada en el material; esta comparación es incorrecta."
         ]
     },
     {
-        "question": "¿Por qué la persistencia local mediante Room es descrita por el instructor como 'el sistema de soporte vital de la aplicación ante la inestabilidad de las redes móviles'?",
+        "question": "En la analogía del instructor, ¿a qué equivale 'gestionar un archivo físico de documentos en papel'?",
         "options": [
-            "Porque Room implementa un protocolo de red de respaldo basado en Bluetooth que activa automáticamente cuando el Wi-Fi falla, garantizando conectividad continua en entornos de baja cobertura.",
-            "Porque Room actúa como un buffer de datos local que mantiene el estado del negocio en el dispositivo, garantizando que la app siga funcionando con datos actuales aunque no haya conectividad, resolviendo la inestabilidad inherente de las redes móviles en movimiento.",
-            "Porque Room usa el chip de telefonía del dispositivo para almacenar datos en la memoria de la SIM card cuando el almacenamiento interno está lleno, garantizando que los datos nunca se pierdan ante fallos de hardware.",
-            "Porque Room encripta todos los datos con el protocolo SSL/TLS que normalmente protege las conexiones HTTPS, garantizando que si la red falla los datos en tránsito se almacenen de forma segura en caché local."
+            "Al uso de DataStore para persistir preferencias del usuario de forma asíncrona.",
+            "Al uso directo de SQLite sin ORM: manipulación manual de registros con riesgo de errores tipográficos.",
+            "Al uso de Gson para deserializar JSON usando reflexión dinámica en tiempo de ejecución.",
+            "Al uso de SavedStateHandle para recuperar el estado del ViewModel tras Process Death."
         ],
         "correctIndex": 1,
-        "feedback": "El instructor cita: 'La persistencia local actúa como el sistema de soporte vital de la app ante la inestabilidad de las redes móviles.' La conectividad móvil es inherentemente inestable (se pasa por túneles, áreas sin cobertura, cambios de red). Room garantiza que la app siempre tenga datos para mostrar y operaciones que realizar, independientemente del estado de la red. Es el fundamento de la estrategia Offline-First.",
+        "feedback": "La analogía del instructor: trabajar directamente con SQLite es como gestionar un archivo físico de documentos en papel: tedioso, manual, propenso a errores tipográficos y sin validación automática. Room es el equivalente moderno y seguro que automatiza ese proceso.",
         "distractorReasons": [
-            "Room es una librería de persistencia de datos en disco local; no tiene ninguna función de conectividad de red ni implementa protocolos de comunicación. No puede activar Bluetooth ni acceder a módulos de red del dispositivo.",
+            "DataStore es para preferencias simples clave-valor; no es equivalente al manejo manual de SQL sin ORM.",
             null,
-            "Room almacena datos en la memoria interna del dispositivo (almacenamiento flash), no en la SIM card. Las SIM cards tienen capacidades de almacenamiento extremadamente limitadas y no son accesibles como almacenamiento de datos de aplicaciones.",
-            "Room no implementa SSL/TLS; eso es un protocolo de seguridad de comunicaciones de red. Room es persistencia local sin ningún componente de red. SSL/TLS se usa en las conexiones HTTPS de Retrofit, no en Room."
+            "Gson y la reflexión son un concepto de serialización de red, no de persistencia local con SQLite.",
+            "SavedStateHandle gestiona el estado de la UI ante Process Death; no tiene relación con el manejo de bases de datos."
+        ]
+    },
+    {
+        "question": "¿Qué aporta la integración nativa de Room con `Flow` sobre la integración manual con SQLite?",
+        "options": [
+            "Emite automáticamente actualizaciones a los observadores cada vez que los datos de la tabla cambian, sin código manual.",
+            "Permite ejecutar consultas SQL en paralelo en múltiples hilos sin necesidad de synchronized.",
+            "Elimina la necesidad de la anotación @Transaction en las operaciones de múltiples tablas.",
+            "Convierte automáticamente los resultados de Room en objetos JSON para Retrofit."
+        ],
+        "correctIndex": 0,
+        "feedback": "Con SQLite directo, el desarrollador debe escribir código manual para notificar cambios a los observadores. Con Room + Flow, cuando un DAO tiene un método que retorna Flow, Room notifica automáticamente a todos los colectores cuando los datos de esa tabla cambian.",
+        "distractorReasons": [
+            null,
+            "El paralelismo en SQLite directo requiere manejo manual de locks; Room con Flow no resuelve la concurrencia de escritura.",
+            "@Transaction sigue siendo necesario para operaciones complejas de múltiples tablas; Flow no reemplaza esa garantía ACID.",
+            "Room no convierte datos a JSON; eso es responsabilidad de los serializadores de Retrofit como Gson, Moshi o Kotlinx."
+        ]
+    },
+    {
+        "question": "Comparando la tabla del instructor, ¿cuál es la ventaja de Room sobre SQLite en cuanto a Migraciones?",
+        "options": [
+            "Room no necesita migraciones porque actualiza el esquema automáticamente sin intervención del desarrollador.",
+            "Room usa el sistema de migraciones de Firebase para sincronizar el esquema con el servidor.",
+            "Room ofrece migraciones estructuradas y seguras; SQLite directo requiere migraciones manuales y complejas.",
+            "SQLite las gestiona automáticamente; Room las requiere de forma manual y compleja."
+        ],
+        "correctIndex": 2,
+        "feedback": "La tabla comparativa del instructor muestra: SQLite nativo = Migraciones 'Manuales y complejas'. ORM (Room) = Migraciones 'Estructuradas y seguras'. Room proporciona el mecanismo Migration{} que Room verifica en tiempo de compilación.",
+        "distractorReasons": [
+            "Room no actualiza el esquema automáticamente sin intervención; requiere definir migraciones explícitas con Migration{}.",
+            "Room no usa Firebase para migraciones; es una librería de persistencia local independiente de cualquier backend.",
+            null,
+            "Es exactamente al revés según la tabla del instructor."
+        ]
+    },
+    {
+        "question": "¿Qué significa que el Repository sea el 'árbitro centralizado' de la verdad única en Offline-First?",
+        "options": [
+            "Que el Repository bloquea el Hilo Principal hasta que tanto Room como Retrofit confirmen los datos.",
+            "Que el Repository reemplaza al ViewModel como única fuente de estado para los Composables.",
+            "Que el Repository decide transparentemente si servir datos de Room o de Retrofit según la disponibilidad de red.",
+            "Que el Repository tiene prioridad sobre el ViewModel para decidir qué pantalla mostrar al usuario."
+        ],
+        "correctIndex": 2,
+        "feedback": "El instructor usa la analogía del comensal que no sabe si el dato viene de la nevera local (Room) o del mercado (Retrofit). El Repository decide de forma transparente: si hay red, sincroniza; si no hay, sirve los datos locales. El cliente (ViewModel) siempre recibe datos consistentes.",
+        "distractorReasons": [
+            "Bloquear el Hilo Principal es exactamente lo que se debe evitar; el Repository opera de forma asíncrona con corrutinas.",
+            "El Repository provee datos al ViewModel; no reemplaza al ViewModel ni expone estado directamente a los Composables.",
+            null,
+            "El Repository no decide la navegación; eso es responsabilidad del ViewModel y la UI."
+        ]
+    },
+    {
+        "question": "¿Cuáles son los tres componentes principales de la arquitectura Room?",
+        "options": [
+            "@Composable, @State y @Flow",
+            "@Retrofit, @Converter y @Service",
+            "@ViewModel, @Repository y @UseCase",
+            "@Entity, @Dao y @Database"
+        ],
+        "correctIndex": 3,
+        "feedback": "Room se fundamenta en tres componentes clave: @Entity (define la estructura de las tablas), @Dao (define los métodos de acceso a datos), y @Database (punto central de conexión que coordina los DAOs y la BD subyacente).",
+        "distractorReasons": [
+            "@Composable, @State y @Flow son conceptos de Jetpack Compose y corrutinas; no son los componentes de Room.",
+            "@Retrofit, @Converter y @Service son conceptos de la librería Retrofit para HTTP; no tienen relación con Room.",
+            "@ViewModel, @Repository y @UseCase son componentes de la arquitectura MVVM/Clean; no son los componentes de Room.",
+            null
+        ]
+    },
+    {
+        "question": "¿Qué problema específico resuelve la estrategia Offline-First en dispositivos móviles?",
+        "options": [
+            "Acelera el tiempo de compilación del proyecto al reducir las dependencias externas de red.",
+            "Elimina la necesidad de autenticación del usuario en aplicaciones que requieren acceso a datos sensibles.",
+            "La inestabilidad natural de la conectividad móvil: si la red falla, la app sigue funcionando con datos locales.",
+            "Reduce el consumo de batería al eliminar completamente las llamadas de red en segundo plano."
+        ],
+        "correctIndex": 2,
+        "feedback": "El instructor explica: la conectividad móvil es inestable por naturaleza (factores de infraestructura y movilidad del usuario). Offline-First resuelve esto haciendo que Room sea el sistema de soporte vital: la app funciona con datos locales aunque la red falle.",
+        "distractorReasons": [
+            "El tiempo de compilación depende del código y las dependencias; Offline-First no tiene impacto en la compilación.",
+            "Offline-First no elimina la autenticación; la seguridad es independiente de la estrategia de persistencia local.",
+            null,
+            "Offline-First puede aumentar las llamadas de red al sincronizar en background; no las elimina."
+        ]
+    },
+    {
+        "question": "¿Qué hace el Double-Checked Locking en el Singleton de AppDatabase?",
+        "options": [
+            "Verifica dos veces que las migraciones del esquema se aplicaron correctamente antes de abrir la BD.",
+            "Realiza dos consultas paralelas al mismo DAO para garantizar la consistencia de los datos retornados.",
+            "Verifica si INSTANCE es null antes de synchronized (lectura rápida) y de nuevo dentro (seguridad), evitando crear dos instancias.",
+            "Comprueba que tanto @Volatile como @Database estén anotados correctamente antes de compilar."
+        ],
+        "correctIndex": 2,
+        "feedback": "Double-Checked Locking: (1) ¿INSTANCE == null? (lectura rápida sin lock, mayoría de casos no entra), (2) si entra, synchronized{} bloquea, (3) ¿INSTANCE == null de nuevo? (garantía de seguridad dentro del bloque). Evita crear dos instancias si dos hilos llegan simultáneamente.",
+        "distractorReasons": [
+            "Las migraciones se verifican con Room.databaseBuilder().addMigrations(); no es el propósito del Double-Checked Locking.",
+            "Realizar dos consultas paralelas sería un problema de redundancia, no el patrón de creación segura del Singleton.",
+            null,
+            "@Volatile y @Database son verificados por el compilador; Double-Checked Locking es un patrón de runtime para creación segura."
+        ]
+    },
+    {
+        "question": "¿Cuál es la ventaja de Room sobre SQLite en cuanto a 'Seguridad de Tipos' según la tabla comparativa del instructor?",
+        "options": [
+            "Room ofrece seguridad de tipos estricta y automática; SQLite directo tiene seguridad débil y manual.",
+            "SQLite usa el sistema de tipos de Kotlin; Room usa el sistema de tipos de Java para compatibilidad.",
+            "Ambos tienen la misma seguridad de tipos porque ambos trabajan sobre el mismo motor SQLite subyacente.",
+            "SQLite tiene seguridad de tipos estricta; Room usa tipos dinámicos para mayor flexibilidad."
+        ],
+        "correctIndex": 0,
+        "feedback": "La tabla del instructor muestra: SQLite nativo = Seguridad de Tipos 'Débil / Manual'. ORM (Room) = Seguridad de Tipos 'Estricta / Automática'. Room verifica que los tipos Kotlin correspondan a los tipos SQLite en tiempo de compilación.",
+        "distractorReasons": [
+            null,
+            "Room está escrito para Kotlin primero y es compatible con Java; ambos usan el motor SQLite. Esta distinción es incorrecta.",
+            "No tienen la misma seguridad de tipos; Room agrega una capa de verificación que SQLite directo no tiene.",
+            "Es exactamente al revés según la tabla del instructor."
+        ]
+    },
+    {
+        "question": "¿Qué significa que el Repository 'aísle la lógica de negocio de los detalles físicos de la infraestructura'?",
+        "options": [
+            "Que Room y Retrofit se ejecutan en Dispatchers físicos diferentes para no compartir hilos.",
+            "Que el ViewModel y los Use Cases no necesitan saber si el dato viene de Room, Retrofit o cualquier otra fuente.",
+            "Que el Repository compila el código de Room y Retrofit en módulos separados del APK.",
+            "Que el Repository aísla las corrutinas del ViewModel de las del DAO para evitar condiciones de carrera."
+        ],
+        "correctIndex": 1,
+        "feedback": "El aislamiento del Repository significa que el ViewModel solo llama a métodos del Repository (como getUser()). No sabe si ese dato viene de Room, una API REST, Firebase, o una caché en memoria. Esto cumple el principio de inversión de dependencias de Clean Architecture.",
+        "distractorReasons": [
+            "Dispatchers físicos son un concepto de concurrencia; el aislamiento del Repository es un principio de abstracción de datos.",
+            null,
+            "El Repository no afecta la compilación en módulos separados del APK; eso es una decisión de arquitectura de módulos de Gradle.",
+            "Las condiciones de carrera entre DAOs se gestionan con @Transaction y el motor de Room; no es el propósito del Repository."
         ]
     }
 ];
-
 module.exports = questionsRDA3Tema11;
